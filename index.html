@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runia V6.0 - L'Éco-Sphère de la Grille</title>
+    
+    <style>
+        :root {
+            --bg-hydro: linear-gradient(135deg, #c3e6fc 0%, #eef9ff 50%, #bdecb6 100%);
+            --hydro-blue: #0099ff;
+            --hydro-cyan: #00ffd5;
+            --hydro-green: #39ff14;
+            --glass-base: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-dark: #1e3a52;
+            --gold: #ffcc00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', 'Arial Rounded MT Bold', system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-hydro);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        #magic-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* --- AUDIO CONTROLLER GLASS --- */
+        .audio-widget {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 101;
+            background: var(--glass-base);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px rgba(31, 135, 240, 0.15);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+
+        /* --- INTERFACE D'AUTH / PROFIL FRUTIGER --- */
+        .profile-container {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 100;
+        }
+
+        .auth-panel, .user-panel {
+            background: var(--glass-base);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 153, 255, 0.15), inset 0 2px 4px rgba(255,255,255,0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 280px;
+        }
+
+        .auth-input {
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(0, 153, 255, 0.3);
+            color: var(--text-dark);
+            padding: 8px 12px;
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.85rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .auth-input:focus { border-color: var(--hydro-blue); background: #fff; }
+
+        .auth-row { display: flex; gap: 8px; }
+        .auth-btn {
+            flex: 1; background: linear-gradient(to bottom, #4fc3f7, #0288d1); border: 1px solid rgba(255,255,255,0.4); color: white;
+            padding: 8px; cursor: pointer; border-radius: 12px; font-size: 0.8rem; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(2, 136, 209, 0.2); text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .auth-btn.alt { background: linear-gradient(to bottom, #aed581, #689f38); }
+        .auth-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+        .user-header { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { font-size: 2rem; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+        .user-meta { display: flex; flex-direction: column; }
+        .user-name { font-weight: bold; color: var(--text-dark); }
+        .user-rank { color: #0077cc; font-size: 0.75rem; font-weight: bold; }
+        .xp-container { width: 100%; height: 8px; background: rgba(0,0,0,0.05); border-radius: 4px; overflow: hidden; margin-top: 4px; border: 1px solid rgba(255,255,255,0.5); }
+        .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00ffd5, #0099ff); transition: width 0.3s; }
+        
+        .user-stats { display: flex; justify-content: space-between; font-size: 0.75rem; color: #4b6b88; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 8px; }
+
+        /* --- MAIN HEADER --- */
+        header { text-align: center; padding: 100px 20px 40px; }
+        h1 { font-size: 4.5rem; font-weight: 900; color: #fff; text-shadow: 0 4px 12px rgba(0, 119, 204, 0.3), 0 0 20px rgba(255,255,255,0.6); letter-spacing: 4px; }
+        .subtitle { font-size: 1.1rem; color: #0077cc; letter-spacing: 2px; font-weight: 600; margin-top: 8px; }
+
+        /* --- SELECTION DES JEUX LAUNCHER --- */
+        main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .menu-title { font-size: 1.8rem; text-align: center; margin-bottom: 30px; font-weight: bold; color: #1e3a52; }
+        
+        .launcher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .launcher-card {
+            background: var(--glass-base);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 22px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 180px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04), inset 0 2px 4px rgba(255,255,255,0.4);
+        }
+        .launcher-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255,255,255,0.65);
+            border-color: rgba(0, 153, 255, 0.5);
+            box-shadow: 0 15px 30px rgba(0, 153, 255, 0.15);
+        }
+        .launcher-card h3 { font-size: 1.15rem; color: #0055aa; margin-bottom: 8px; }
+        .launcher-card p { font-size: 0.8rem; color: #4b6b88; line-height: 1.4; }
+        .launch-action { margin-top: 15px; font-size: 0.8rem; color: var(--hydro-blue); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- SENSATIONAL MODALS SYSTEM --- */
+        .game-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(180, 220, 240, 0.4);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .game-modal.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 650px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 100, 200, 0.15), inset 0 4px 10px rgba(255,255,255,0.7);
+            animation: modalSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+        }
+        @keyframes modalSlide { from { transform: scale(0.9) translateY(20px); } to { transform: scale(1) translateY(0); } }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.8rem;
+            color: #9bbcd8;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-modal-btn:hover { transform: scale(1.1); color: #ff5555; }
+
+        .modal-content h2 { font-size: 1.6rem; margin-bottom: 5px; color: #0055aa; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 10px; text-align: left;}
+        
+        /* --- MINI-GAMES ADAPTIVE INTERFACES --- */
+        .game-dashboard { display: flex; justify-content: space-between; background: rgba(255,255,255,0.5); padding: 10px 15px; border-radius: 12px; margin: 15px 0; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(0,0,0,0.03); }
+        .game-bar { width: 100%; height: 8px; background: rgba(0,0,0,0.05); border-radius: 4px; overflow: hidden; margin-bottom: 20px; border: 1px solid #fff; }
+        .game-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0099ff, #39ff14); transition: width 0.2s linear; }
+        .game-ui { min-height: 280px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+
+        /* Grids mechanics */
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 75px); gap: 12px; justify-content: center; }
+        .memory-card { width: 75px; height: 75px; background: rgba(255,255,255,0.7); border: 1px solid var(--glass-border); border-radius: 14px; display: flex; justify-content: center; align-items: center; font-size: 2rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .memory-card.hidden-potion { background: linear-gradient(135deg, #a3e2ff, #e3f7ff); color: transparent; }
+        .memory-card.hidden-potion::before { content: "💧"; color: rgba(0, 119, 204, 0.4); font-size: 1.5rem; }
+        .memory-card.matched { border-color: #689f38; pointer-events: none; opacity: 0.5; background: #e8f5e9; }
+
+        .rune-board { display: flex; justify-content: center; gap: 15px; }
+        .rune-node { width: 65px; height: 65px; background: white; border: 2px solid rgba(0,0,0,0.06); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.6rem; cursor: pointer; color: rgba(0,0,0,0.1); box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+        .rune-node.active { color: #0099ff; border-color: #0099ff; background: #e3f2fd; box-shadow: 0 0 15px rgba(0,153,255,0.4); transform: scale(1.05); }
+
+        .maze-container { width: 240px; height: 240px; background: #f0f4f8; margin: 0 auto; border: 2px solid #bcd0e3; border-radius: 12px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); overflow: hidden; }
+        .maze-cell { display: flex; align-items: center; justify-content: center; font-size: 1rem;}
+        .maze-wall { background: linear-gradient(135deg, #add8e6, #87ceeb); box-shadow: inset 0 0 4px rgba(255,255,255,0.6); }
+        .maze-road { background: #fff; }
+        .maze-rail { background: #f7f9fb; border-top: 1px dashed #9bc3e6; border-bottom: 1px dashed #9bc3e6; }
+        .maze-player { display: flex; align-items: center; justify-content: center; background: rgba(0,153,255,0.3); font-size: 1.2rem; border-radius: 50%; }
+        .maze-end { display: flex; align-items: center; justify-content: center; background: rgba(255,204,0,0.3); font-size: 1.2rem; }
+        .maze-controls { display: grid; grid-template-columns: repeat(3, 45px); gap: 6px; justify-content: center; margin-top: 15px; }
+
+        .sky-arena { width: 100%; height: 240px; background: linear-gradient(to bottom, #e0f2f1, #e3f2fd); border-radius: 14px; border: 1px solid #bce3e1; position: relative; overflow: hidden; cursor: crosshair; }
+        .target-dragon { position: absolute; font-size: 2.5rem; cursor: pointer; transform: translate(-50%, -50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+
+        .simon-ring { display: grid; grid-template-columns: repeat(2, 100px); gap: 15px; justify-content: center; }
+        .simon-quarter { width: 100px; height: 100px; border-radius: 18px; opacity: 0.4; cursor: pointer; transition: 0.1s; box-shadow: inset 0 4px 6px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.05); }
+        .simon-quarter.active { opacity: 1 !important; transform: scale(1.05); box-shadow: 0 0 20px white; }
+        .sq-0 { background: #ff4081; } .sq-1 { background: #00e5ff; } .sq-2 { background: #ffea00; } .sq-3 { background: #00e676; }
+
+        .spell-text-display { text-align: center; font-size: 2rem; color: #0077cc; font-weight: bold; min-height: 40px; margin-bottom: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .spell-input { width: 80%; background: #fff; border: 1px solid #bcd2e8; padding: 12px; border-radius: 12px; color: var(--text-dark); text-align: center; margin: 0 auto; display: block; outline: none; font-size: 1.1rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.04); }
+
+        .forge-crystal { width: 110px; height: 110px; background: radial-gradient(circle, #00ffd5 0%, #0099ff 100%); margin: 0 auto; border-radius: 50%; cursor: pointer; transition: transform 0.05s; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,153,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.1); border: 2px solid #fff; }
+        .forge-crystal:active { transform: scale(0.92); }
+        .forge-crystal span { font-size: 3rem; }
+
+        .sphinx-math-box { text-align: center; font-size: 2.2rem; font-weight: bold; color: #0055aa; margin-bottom: 20px; }
+        .sphinx-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .sphinx-btn { background: #fff; border: 1px solid #bcd2e8; color: var(--text-dark); padding: 14px; border-radius: 12px; cursor: pointer; font-size: 1.2rem; font-weight: 600; box-shadow: 0 3px 6px rgba(0,0,0,0.02); }
+        .sphinx-btn:hover { background: #e3f2fd; border-color: #0099ff; }
+
+        .matrix-grid { display: grid; grid-template-columns: repeat(3, 75px); gap: 12px; justify-content: center; }
+        .matrix-cell { width: 75px; height: 75px; background: #fff; border: 1px solid #bcd2e8; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; cursor: pointer; font-weight: bold; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        .matrix-cell.on { border-color: #00e676; color: #00e676; background: #e8f5e9; }
+        .matrix-cell.off { border-color: #ff4081; color: #ff4081; background: #fce4ec; }
+
+        .quantum-hole { position: absolute; background: radial-gradient(circle, rgba(0,255,213,0.8) 0%, transparent 70%); border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 20px rgba(0,255,213,0.6); transition: all 0.1s ease; }
+
+        /* OVERLAYS SYSTEM */
+        .game-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(240, 248, 255, 0.96); border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; z-index: 5; padding: 20px; }
+        .game-overlay h4 { font-size: 1.4rem; color: #0055aa; margin-bottom: 10px; }
+        .game-overlay p { font-size: 0.85rem; color: #4b6b88; margin-bottom: 20px; max-width: 85%; line-height: 1.4; }
+        .action-btn { background: linear-gradient(to bottom, #00ffd5, #0099ff); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 12px 28px; font-weight: bold; border-radius: 15px; cursor: pointer; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 6px 15px rgba(0, 153, 255, 0.2); text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .action-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+        /* --- COMMUNITY SCOREBOARD HUB --- */
+        .stats-section { background: var(--glass-base); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; margin-top: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+        .leaderboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 20px; }
+        .lb-box { background: rgba(255,255,255,0.5); border: 1px solid rgba(0,0,0,0.04); border-radius: 14px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .lb-box h4 { color: #0055aa; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 5px; margin-bottom: 10px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .lb-row { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 5px 0; font-weight: 500; }
+        .lb-row span { color: var(--text-dark); display: flex; gap: 6px; }
+        .lb-row b { color: #0077cc; }
+        .lb-row.top1 b { color: #2e7d32; font-weight: bold; }
+
+        .achievements-hub { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .ach-badge { background: rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.04); padding: 8px 14px; border-radius: 10px; font-size: 0.75rem; color: #7f9bb2; font-weight: 600; }
+        .ach-badge.unlocked { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-color: #81c784; color: #2e7d32; box-shadow: 0 4px 10px rgba(0,200,0,0.05); }
+
+        .hidden { display: none !important; }
+        footer { text-align: center; padding: 40px; color: #7f9bb2; font-size: 0.8rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <canvas id="magic-canvas"></canvas>
+
+    <div class="audio-widget">
+        <span id="audio-wave">🌊</span> Ambient Engine Active
+    </div>
+
+    <div class="profile-container">
+        <div class="auth-panel" id="auth-panel">
+            <input type="text" class="auth-input" id="auth-user" placeholder="Nom de l'entité">
+            <input type="password" class="auth-input" id="auth-pass" placeholder="Clé Secrète">
+            <div class="auth-row">
+                <button class="auth-btn" onclick="Auth.login()">Connexion</button>
+                <button class="auth-btn alt" onclick="Auth.register()">Créer Compte</button>
+            </div>
+        </div>
+
+        <div class="user-panel hidden" id="user-panel">
+            <div class="user-header">
+                <div class="user-avatar" id="user-avatar" onclick="Auth.cycleAvatar()">🐬</div>
+                <div class="user-meta">
+                    <span class="user-name" id="user-name">Hydronaute</span>
+                    <span class="user-rank" id="user-rank">Initié Lvl 1</span>
+                    <div class="xp-container"><div class="xp-fill" id="user-xp"></div></div>
+                </div>
+            </div>
+            <div class="user-stats">
+                <span>🎯 Runs: <b id="st-games">0</b></span>
+                <span>⚡ Clics: <b id="st-clicks">0</b></span>
+                <span style="cursor:pointer; color:#ff4081; font-weight: bold;" onclick="Auth.logout()">[Quitter]</span>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <h1>RUNIA.V6.0</h1>
+        <p class="subtitle">Le Panthéon Éco-Aquatique des Joueurs Synchronisés</p>
+    </header>
+
+    <main>
+        <div class="menu-title">Accéder aux Épreuves de l'Éco-Matrice</div>
+        
+        <div class="launcher-grid">
+            <div class="launcher-card" onclick="Modal.open('modal-1')">
+                <h3>01 // Transmutation Chimique</h3>
+                <p>Jeu de mémoire et d'associations de bulles moléculaires stables.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-2')">
+                <h3>02 // Cadence Hologramme</h3>
+                <p>Épreuve de réflexes. Touchez les nœuds de rosée pure dès qu'ils s'éclairent.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-3')">
+                <h3>03 // Vecteur Spatial</h3>
+                <p>Guidez la goutte d'eau à travers le dédale de tuyaux de verre.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-4')">
+                <h3>04 // Balayage Éthéré</h3>
+                <p>Nettoyez l'océan virtuel en interceptant les bulles toxiques.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-5')">
+                <h3>05 // Échos Harmoniques</h3>
+                <p>Interprétez et renvoyez la mélodie marine des structures de verre.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-6')">
+                <h3>06 // Sceau Lexical</h3>
+                <p>Compilez le vocabulaire hydro-numérique requis pour stabiliser la pression.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-7')">
+                <h3>07 // Réacteur Hydro-Aero</h3>
+                <p>Surchargez la perle centrale en accumulant une forte pression cinétique.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-8')">
+                <h3>08 // Logique Linéaire</h3>
+                <p>Décodez les équations fluides imposées par l'oracle de la source.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-9')">
+                <h3>09 // Polarité Binaire</h3>
+                <p>Inversez les vannes logiques pour synchroniser toute la matrice en VERT.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-10')">
+                <h3>10 // Brèche Temporelle</h3>
+                <p>Verrouillez la bulle de distorsion fluctuante avant qu'elle n'éclate.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+            <div class="launcher-card" onclick="Modal.open('modal-11')">
+                <h3>11 // Terminus Cascade</h3>
+                <p>Naviguez dans la cité aérienne, interceptez les flux et calmez le grand courant d'eau.</p>
+                <div class="launch-action">Filtrer le Flux ➔</div>
+            </div>
+        </div>
+
+        <section class="stats-section">
+            <h2 style="text-align: center; margin-bottom: 10px; color:#0055aa;">🏆 Classement Hydro-Sphère</h2>
+            <p style="text-align: center; font-size: 0.85rem; color: #4b6b88; margin-bottom: 30px;">Inscrivez votre entité dans le courant de l'éco-système</p>
+            <div class="leaderboard-grid" id="lb-hub"></div>
+            
+            <h2 style="text-align: center; margin-top: 40px; margin-bottom: 20px; color:#0055aa;">🎖️ Distinctions Écologiques Réussies</h2>
+            <div class="achievements-hub" id="ach-hub"></div>
+        </section>
+    </main>
+
+    <div class="game-modal" id="modal-1">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-1')">×</div>
+            <h2>01 // Transmutation Chimique</h2>
+            <div class="game-dashboard"><div>Temps: <span id="g1-time">40</span>s</div><div>Combo: <span id="g1-combo">x1</span></div></div>
+            <div class="game-bar"><div id="g1-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="memory-grid" id="g1-grid"></div>
+                <div class="game-overlay" id="g1-over">
+                    <h4>Fusion Moléculaire</h4>
+                    <p>Associez les bulles dupliquées pour équilibrer la solution aqueuse.</p>
+                    <button class="action-btn" onclick="G1.start()">Initialiser</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-2">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-2')">×</div>
+            <h2>02 // Cadence Hologramme</h2>
+            <div class="game-dashboard"><div>Score: <span id="g2-score">0</span>/12</div><div>Flux: <span id="g2-speed">1.0</span>s</div></div>
+            <div class="game-bar"><div id="g2-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="rune-board" id="g2-board"></div>
+                <div class="game-overlay" id="g2-over">
+                    <h4>Impulsion Gouttelette</h4>
+                    <p>Activez instantanément les perles d'eau dès leur mise en surbrillance numérique.</p>
+                    <button class="action-btn" onclick="G2.start()">Connecter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-3">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-3')">×</div>
+            <h2>03 // Vecteur Spatial</h2>
+            <div class="game-dashboard"><div>Horloge: <span id="g3-time">30</span>s</div><div>Contrôle: Boutons directionnels</div></div>
+            <div class="game-bar"><div id="g3-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="maze-container" id="g3-maze"></div>
+                <div class="maze-controls">
+                    <div></div><button class="action-btn" style="padding:8px;" onclick="G3.move(0,-1)">▲</button><div></div>
+                    <button class="action-btn" style="padding:8px;" onclick="G3.move(-1,0)">◀</button><button class="action-btn" style="padding:8px;" onclick="G3.move(0,1)">▼</button><button class="action-btn" style="padding:8px;" onclick="G3.move(1,0)">▶</button>
+                </div>
+                <div class="game-overlay" id="g3-over">
+                    <h4>Canaux Éco-Verre</h4>
+                    <p>Guidez l'eau pure (🔵) vers le réservoir central sécurisé (⭐).</p>
+                    <button class="action-btn" onclick="G3.start()">Sauter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-4">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-4')">×</div>
+            <h2>04 // Balayage Éthéré</h2>
+            <div class="game-dashboard"><div>Bulles Capturées: <span id="g4-score">0</span></div><div>Fenêtre: <span id="g4-time">20</span>s</div></div>
+            <div class="game-bar"><div id="g4-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="sky-arena" id="g4-arena"></div>
+                <div class="game-overlay" id="g4-over">
+                    <h4>Épuration Hydro-Numérique</h4>
+                    <p>Éliminez les bulles polluantes ascendantes avant saturation du filtre.</p>
+                    <button class="action-btn" onclick="G4.start()">Scanner</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-5">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-5')">×</div>
+            <h2>05 // Échos Harmoniques</h2>
+            <div class="game-dashboard"><div>Ondes: <span id="g5-step">0</span></div><div>État: Fluide</div></div>
+            <div class="game-bar"><div id="g5-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="simon-ring">
+                    <div class="simon-quarter sq-0" onclick="G5.input(0)"></div>
+                    <div class="simon-quarter sq-1" onclick="G5.input(1)"></div>
+                    <div class="simon-quarter sq-2" onclick="G5.input(2)"></div>
+                    <div class="simon-quarter sq-3" onclick="G5.input(3)"></div>
+                </div>
+                <div class="game-overlay" id="g5-over">
+                    <h4>Symphonie des Cascades</h4>
+                    <p>Écoutez et reproduisez fidèlement la suite de fréquences cristallines.</p>
+                    <button class="action-btn" onclick="G5.start()">Écouter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-6">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-6')">×</div>
+            <h2>06 // Sceau Lexical</h2>
+            <div class="game-dashboard"><div>Mots validés: <span id="g6-score">0</span>/5</div><div>Chrono: <span id="g6-time">25</span>s</div></div>
+            <div class="game-bar"><div id="g6-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="spell-text-display" id="g6-word">------</div>
+                <input type="text" class="spell-input" id="g6-input" autocomplete="off" disabled>
+                <div class="game-overlay" id="g6-over">
+                    <h4>Codage Limpidité</h4>
+                    <p>Saisissez promptement les mots clés environnementaux générés.</p>
+                    <button class="action-btn" onclick="G6.start()">Décoder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-7">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-7')">×</div>
+            <h2>07 // Réacteur Hydro-Aero</h2>
+            <div class="game-dashboard"><div>Pression: <span id="g7-score">0</span> hPa</div><div>Temps: <span id="g7-time">15</span>s</div></div>
+            <div class="game-bar"><div id="g7-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="forge-crystal" onclick="G7.click()"><span>🔮</span></div>
+                <div class="game-overlay" id="g7-over">
+                    <h4>Hydro-Compression</h4>
+                    <p>Pressez énergiquement l'orbe central pour accumuler de l'énergie propre.</p>
+                    <button class="action-btn" onclick="G7.start()">Forger</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-8">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-8')">×</div>
+            <h2>08 // Logique Linéaire</h2>
+            <div class="game-dashboard"><div>Calculs: <span id="g8-score">0</span>/4</div><div>Temps: <span id="g8-time">30</span>s</div></div>
+            <div class="game-bar"><div id="g8-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="sphinx-math-box" id="g8-equation">? + ? = ?</div>
+                <div class="sphinx-options" id="g8-opts"></div>
+                <div class="game-overlay" id="g8-over">
+                    <h4>Algorithme Limpide</h4>
+                    <p>Trouvez la valeur logique manquante pour réguler le débit d'eau.</p>
+                    <button class="action-btn" onclick="G8.start()">Résoudre</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-9">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-9')">×</div>
+            <h2>09 // Polarité Binaire</h2>
+            <div class="game-dashboard"><div>Statut: Équilibrer</div><div>Temps: <span id="g9-time">25</span>s</div></div>
+            <div class="game-bar"><div id="g9-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="matrix-grid" id="g9-grid"></div>
+                <div class="game-overlay" id="g9-over">
+                    <h4>Matrice Hydro-Électrique</h4>
+                    <p>Basculez toutes les cellules pour les allumer simultanément en VERT.</p>
+                    <button class="action-btn" onclick="G9.start()">Synchroniser</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-10">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-10')">×</div>
+            <h2>10 // Brèche Temporelle</h2>
+            <div class="game-dashboard"><div>Verrouillages: <span id="g10-score">0</span></div><div>Temps: <span id="g10-time">15</span>s</div></div>
+            <div class="game-bar"><div id="g10-bar" class="game-fill"></div></div>
+            <div class="game-ui" style="height: 250px;">
+                <div class="quantum-hole hidden" id="g10-target" onclick="G10.hit()"></div>
+                <div class="game-overlay" id="g10-over">
+                    <h4>Bulle Fluctuante</h4>
+                    <p>Cliquez à répétition sur la sphère cyan changeante avant sa dissipation.</p>
+                    <button class="action-btn" onclick="G10.start()">Stabiliser</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="modal-11">
+        <div class="modal-content">
+            <div class="close-modal-btn" onclick="Modal.close('modal-11')">×</div>
+            <h2>11 // Terminus Cascade</h2>
+            <div class="game-dashboard"><div>Objets collectés: <span id="g11-score">0</span></div><div>Temps: <span id="g11-time">20</span>s</div></div>
+            <div class="game-bar"><div id="g11-bar" class="game-fill"></div></div>
+            <div class="game-ui">
+                <div class="sky-arena" id="g11-arena" style="background: linear-gradient(to bottom, #b3e5fc, #e1f5fe);"></div>
+                <div class="game-overlay" id="g11-over">
+                    <h4>Le Grand Courant</h4>
+                    <p>Cliquez rapidement sur les perles bleues et dauphins qui traversent l'écran.</p>
+                    <button class="action-btn" onclick="G11.start()">Lancer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Runia Eco-Matrix Framework v6.0 - Pure Frutiger Aero Experience
+    </footer>
+
+    <script>
+        // --- COMPOSITEUR AUDIO FRUTIGER AERO SYNTHÉTIQUE ---
+        let audioCtx = null;
+        function initFrutigerAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Générateur de nappe d'ambiance marine (Pad)
+            setInterval(() => {
+                if(audioCtx.state === 'suspended') return;
+                playPadTone(110, 3); // Note basse A2
+                playPadTone(164.81, 4); // E3
+                playPadTone(220, 3); // A3
+                playPadTone(293.66, 5); // D4 (Scintillant)
+            }, 4000);
+
+            // Générateur de petites bulles scintillantes aléatoires
+            setInterval(() => {
+                if(audioCtx.state === 'suspended' || Math.random() > 0.4) return;
+                playBubbleSparkle();
+            }, 600);
+        }
+
+        function playPadTone(freq, duration) {
+            let osc = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 1.5);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playBubbleSparkle() {
+            let osc = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+            osc.type = 'triangle';
+            
+            let baseFreq = 800 + Math.random() * 600;
+            osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+            // Effet d'eau qui monte en fréquence (bulle)
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, audioCtx.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // Activation audio globale lors des clics utilisateurs
+        window.addEventListener('click', () => {
+            initFrutigerAudio();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        });
+
+        // --- CANVAS BACKGROUND : BULLES AQUATIQUES ---
+        const canvas = document.getElementById('magic-canvas');
+        const ctx = canvas.getContext('2d');
+        let bubbles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Bubble {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.radius = Math.random() * 6 + 2;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.wobble = Math.random() * 2;
+                this.wobbleSpeed = Math.random() * 0.05;
+            }
+            update() {
+                this.y -= this.speed;
+                this.wobble += this.wobbleSpeed;
+                this.x += Math.sin(this.wobble) * 0.4;
+                if (this.y < -10) {
+                    this.y = canvas.height + 10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.strokeStyle = 'rgba(0, 153, 255, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.fill();
+                ctx.stroke();
+            }
+        }
+
+        for(let i=0; i<45; i++) { bubbles.push(new Bubble()); }
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            bubbles.forEach(b => { b.update(); b.draw(); });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- COMPTE CLIENT LOCAL ET DECORATION ---
+        let currentUser = null;
+        let globalStats = { gamesPlayed: 0, totalClicks: 0 };
+        const localLeaderboard = [
+            { name: "AeroNaut", rank: "Maitre Éco Lvl 42", score: 1450 },
+            { name: "AquaPur", rank: "Expert Hydro Lvl 28", score: 980 },
+            { name: "V1staFan", rank: "Ondine Lvl 19", score: 620 },
+            { name: "EcoGrid", rank: "Initié Lvl 10", score: 340 },
+            { name: "ClearWater", rank: "Novice Lvl 3", score: 120 }
+        ];
+
+        const Auth = {
+            login() {
+                let user = document.getElementById('auth-user').value.trim();
+                if(!user) user = "Visiteur Fluide";
+                currentUser = { name: user, rank: "Hydro-Initié Lvl 1", xp: 20 };
+                document.getElementById('auth-panel').classList.add('hidden');
+                document.getElementById('user-panel').classList.remove('hidden');
+                document.getElementById('user-name').innerText = currentUser.name;
+                document.getElementById('user-rank').innerText = currentUser.rank;
+                document.getElementById('user-xp').style.width = currentUser.xp + "%";
+                this.updateStatsDisplay();
+                RenderLeaderboard();
+            },
+            register() { this.login(); },
+            logout() {
+                currentUser = null;
+                document.getElementById('auth-panel').classList.remove('hidden');
+                document.getElementById('user-panel').classList.add('hidden');
+            },
+            cycleAvatar() {
+                const avs = ["🐬", "🐠", "🌊", "🫧", "🌿", "🦢"];
+                let cur = document.getElementById('user-avatar').innerText;
+                let nextIdx = (avs.indexOf(cur) + 1) % avs.length;
+                document.getElementById('user-avatar').innerText = avs[nextIdx];
+                globalStats.totalClicks++;
+                this.updateStatsDisplay();
+            },
+            updateStatsDisplay() {
+                document.getElementById('st-games').innerText = globalStats.gamesPlayed;
+                document.getElementById('st-clicks').innerText = globalStats.totalClicks;
+            }
+        };
+
+        function RenderLeaderboard() {
+            let container = document.getElementById('lb-hub');
+            container.innerHTML = "";
+            let html = `<div class="lb-box"><h4>Top Entités</h4>`;
+            localLeaderboard.forEach((l, idx) => {
+                html += `<div class="lb-row ${idx===0?'top1':''}"><span>${idx+1}. ${l.name} (${l.rank})</span><b>${l.score} pts</b></div>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+
+            let ach = document.getElementById('ach-hub');
+            ach.innerHTML = `
+                <div class="ach-badge unlocked">💧 Premier Souffle Aero</div>
+                <div class="ach-badge ${globalStats.gamesPlayed > 0 ? 'unlocked':''}">🫧 Filtre Actif</div>
+                <div class="ach-badge ${globalStats.totalClicks > 50 ? 'unlocked':''}">🌿 Pression Maximale</div>
+            `;
+        }
+        RenderLeaderboard();
+
+        // --- GESTIONNAIRE DES MODALES DE JEU ---
+        const Modal = {
+            open(id) { 
+                document.getElementById(id).classList.add('active'); 
+                if(!currentUser) Auth.login();
+            },
+            close(id) { document.getElementById(id).classList.remove('active'); }
+        };
+
+        // --- CODE MOTEURS DES 11 JEUX ---
+        
+        // G1: Transmutation Chimique
+        const G1 = {
+            timer: null, count: 40, cards: ["🫧","🫧","💧","💧","🌿","🌿","🐠","🐠","🐚","🐚","💎","💎","🌀","🌀","🍃","🍃"],
+            selected: [], matched: 0,
+            start() {
+                document.getElementById('g1-over').classList.add('hidden');
+                this.count = 40; this.matched = 0; this.selected = [];
+                document.getElementById('g1-time').innerText = this.count;
+                document.getElementById('g1-bar').style.width = "100%";
+                let grid = document.getElementById('g1-grid'); grid.innerHTML = "";
+                this.cards.sort(() => Math.random() - 0.5);
+                this.cards.forEach((c, idx) => {
+                    let card = document.createElement('div');
+                    card.className = "memory-card hidden-potion";
+                    card.dataset.val = c; card.dataset.idx = idx;
+                    card.onclick = () => this.clickCard(card);
+                    grid.appendChild(card);
+                });
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--;
+                    document.getElementById('g1-time').innerText = this.count;
+                    document.getElementById('g1-bar').style.width = (this.count / 40 * 100) + "%";
+                    if(this.count <= 0) this.end(false);
+                }, 1000);
+            },
+            clickCard(card) {
+                if(this.selected.length >= 2 || card.classList.contains('matched') || !card.classList.contains('hidden-potion')) return;
+                card.classList.remove('hidden-potion'); card.innerText = card.dataset.val;
+                this.selected.push(card);
+                if(this.selected.length === 2) {
+                    globalStats.totalClicks++; Auth.updateStatsDisplay();
+                    if(this.selected[0].dataset.val === this.selected[1].dataset.val) {
+                        this.selected[0].classList.add('matched'); this.selected[1].classList.add('matched');
+                        this.matched += 2; this.selected = [];
+                        if(this.matched === this.cards.length) this.end(true);
+                    } else {
+                        setTimeout(() => {
+                            this.selected[0].classList.add('hidden-potion'); this.selected[0].innerText = "";
+                            this.selected[1].classList.add('hidden-potion'); this.selected[1].innerText = "";
+                            this.selected = [];
+                        }, 800);
+                    }
+                }
+            },
+            end(win) {
+                clearInterval(this.timer);
+                document.getElementById('g1-over').classList.remove('hidden');
+                document.getElementById('g1-over').querySelector('p').innerText = win ? "Bravo ! Solution clarifiée !" : "Temps écoulé, solution instable.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G2: Cadence Hologramme
+        const G2 = {
+            score: 0, activeIdx: -1, timer: null, count: 12, speed: 1.0,
+            start() {
+                document.getElementById('g2-over').classList.add('hidden');
+                this.score = 0; this.count = 12; this.speed = 1.0;
+                document.getElementById('g2-score').innerText = this.score;
+                let board = document.getElementById('g2-board'); board.innerHTML = "";
+                for(let i=0; i<4; i++) {
+                    let n = document.createElement('div'); n.className = "rune-node";
+                    n.innerText = "💧"; n.onclick = () => this.hit(i);
+                    board.appendChild(n);
+                }
+                this.next();
+            },
+            next() {
+                if(this.count <= 0) { this.end(); return; }
+                this.count--;
+                let nodes = document.querySelectorAll('#g2-board .rune-node');
+                nodes.forEach(n => n.classList.remove('active'));
+                this.activeIdx = Math.floor(Math.random() * 4);
+                nodes[this.activeIdx].classList.add('active');
+                
+                clearTimeout(this.timer);
+                this.timer = setTimeout(() => this.next(), this.speed * 1000);
+            },
+            hit(idx) {
+                if(idx === this.activeIdx) {
+                    this.score++;
+                    document.getElementById('g2-score').innerText = this.score;
+                    this.speed = Math.max(0.4, this.speed - 0.05);
+                    document.getElementById('g2-speed').innerText = this.speed.toFixed(2);
+                }
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+            },
+            end() {
+                clearTimeout(this.timer);
+                document.getElementById('g2-over').classList.remove('hidden');
+                document.getElementById('g2-over').querySelector('p').innerText = `Cycle fini. Score de pureté : ${this.score}/12`;
+                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            }
+        };
+
+        // G3: Vecteur Spatial (Labyrinthe)
+        const G3 = {
+            px: 0, py: 0, tx: 7, ty: 7, timer: null, count: 30,
+            map: [
+                [0,0,1,0,0,0,0,0],
+                [1,0,1,0,1,1,1,0],
+                [0,0,0,0,1,0,0,0],
+                [0,1,1,1,1,0,1,1],
+                [0,0,0,0,0,0,1,0],
+                [1,1,1,0,1,0,0,0],
+                [0,0,1,0,1,1,1,0],
+                [0,0,0,0,0,0,0,0]
+            ],
+            start() {
+                document.getElementById('g3-over').classList.add('hidden');
+                this.px = 0; this.py = 0; this.count = 30;
+                this.draw();
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--;
+                    document.getElementById('g3-time').innerText = this.count;
+                    if(this.count <= 0) this.end(false);
+                }, 1000);
+            },
+            draw() {
+                let m = document.getElementById('g3-maze'); m.innerHTML = "";
+                for(let r=0; r<8; r++) {
+                    for(let c=0; c<8; c++) {
+                        let cell = document.createElement('div');
+                        cell.className = "maze-cell " + (this.map[r][c] === 1 ? "maze-wall" : "maze-road");
+                        if(r === this.py && c === this.px) cell.className += " maze-player";
+                        if(r === this.ty && c === this.tx) cell.className += " maze-end";
+                        
+                        if(r === this.py && c === this.px) cell.innerText = "🔵";
+                        else if(r === this.ty && c === this.tx) cell.innerText = "⭐";
+                        m.appendChild(cell);
+                    }
+                }
+            },
+            move(dx, dy) {
+                let nx = this.px + dx; let ny = this.py + dy;
+                if(nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && this.map[ny][nx] === 0) {
+                    this.px = nx; this.py = ny;
+                    this.draw();
+                    if(this.px === this.tx && this.py === this.ty) this.end(true);
+                }
+            },
+            end(win) {
+                clearInterval(this.timer);
+                document.getElementById('g3-over').classList.remove('hidden');
+                document.getElementById('g3-over').querySelector('p').innerText = win ? "Écoulement parfait au réservoir !" : "Perdu dans les conduits.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G4: Balayage Éthéré
+        const G4 = {
+            score: 0, timer: null, count: 20, spawns: null,
+            start() {
+                document.getElementById('g4-over').classList.add('hidden');
+                this.score = 0; this.count = 20;
+                document.getElementById('g4-score').innerText = this.score;
+                let arena = document.getElementById('g4-arena'); arena.innerHTML = "";
+                
+                clearInterval(this.timer); clearInterval(this.spawns);
+                this.timer = setInterval(() => {
+                    this.count--;
+                    document.getElementById('g4-time').innerText = this.count;
+                    if(this.count <= 0) this.end();
+                }, 1000);
+
+                this.spawns = setInterval(() => this.spawn(), 700);
+            },
+            spawn() {
+                let arena = document.getElementById('g4-arena');
+                let target = document.createElement('div');
+                target.className = "target-dragon"; target.innerText = Math.random() > 0.5 ? "🫧" : "🐡";
+                target.style.left = (10 + Math.random() * 80) + "%";
+                target.style.top = (10 + Math.random() * 80) + "%";
+                target.onclick = (e) => {
+                    e.stopPropagation(); this.score++;
+                    document.getElementById('g4-score').innerText = this.score;
+                    target.remove();
+                    globalStats.totalClicks++; Auth.updateStatsDisplay();
+                };
+                arena.appendChild(target);
+                setTimeout(() => { if(target) target.remove(); }, 1200);
+            },
+            end() {
+                clearInterval(this.timer); clearInterval(this.spawns);
+                document.getElementById('g4-over').classList.remove('hidden');
+                document.getElementById('g4-over').querySelector('p').innerText = `Filtrage terminé. Pureté résiduelle : ${this.score} unités`;
+                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            }
+        };
+
+        // G5: Échos Harmoniques (Simon)
+        const G5 = {
+            seq: [], userSeq: [], step: 0, active: false,
+            start() {
+                document.getElementById('g5-over').classList.add('hidden');
+                this.seq = []; this.nextStep();
+            },
+            nextStep() {
+                this.userSeq = []; this.step = this.seq.length + 1;
+                document.getElementById('g5-step').innerText = this.step - 1;
+                this.seq.push(Math.floor(Math.random() * 4));
+                this.playSeq();
+            },
+            playSeq() {
+                this.active = false;
+                let i = 0;
+                let interval = setInterval(() => {
+                    this.flash(this.seq[i]);
+                    i++;
+                    if(i >= this.seq.length) {
+                        clearInterval(interval);
+                        this.active = true;
+                    }
+                }, 600);
+            },
+            flash(idx) {
+                let q = document.querySelectorAll('.simon-quarter')[idx];
+                q.classList.add('active');
+                setTimeout(() => q.classList.remove('active'), 300);
+            },
+            input(idx) {
+                if(!this.active) return;
+                this.flash(idx);
+                this.userSeq.push(idx);
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                
+                if(this.userSeq[this.userSeq.length - 1] !== this.seq[this.userSeq.length - 1]) {
+                    this.end(false); return;
+                }
+                if(this.userSeq.length === this.seq.length) {
+                    this.active = false;
+                    if(this.step >= 5) this.end(true);
+                    else setTimeout(() => this.nextStep(), 1000);
+                }
+            },
+            end(win) {
+                document.getElementById('g5-over').classList.remove('hidden');
+                document.getElementById('g5-over').querySelector('p').innerText = win ? "Harmonie parfaite restaurée !" : "Dissonance du signal.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G6: Sceau Lexical
+        const G6 = {
+            words: ["AERO", "HYDRO", "LIMPIDE", "BULLE", "CASCADE", "LUMIERE", "PROPRE", "SPHERE"],
+            curWord: "", score: 0, count: 25, timer: null,
+            start() {
+                document.getElementById('g6-over').classList.add('hidden');
+                this.score = 0; this.count = 25;
+                document.getElementById('g6-score').innerText = this.score;
+                let inp = document.getElementById('g6-input'); inp.disabled = false; inp.value = ""; inp.focus();
+                inp.oninput = () => {
+                    if(inp.value.toUpperCase() === this.curWord) {
+                        this.score++; document.getElementById('g6-score').innerText = this.score;
+                        inp.value = "";
+                        if(this.score >= 5) this.end(true);
+                        else this.nextWord();
+                    }
+                };
+                this.nextWord();
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g6-time').innerText = this.count;
+                    if(this.count <= 0) this.end(false);
+                }, 1000);
+            },
+            nextWord() {
+                this.curWord = this.words[Math.floor(Math.random() * this.words.length)];
+                document.getElementById('g6-word').innerText = this.curWord;
+            },
+            end(win) {
+                clearInterval(this.timer);
+                document.getElementById('g6-input').disabled = true;
+                document.getElementById('g6-over').classList.remove('hidden');
+                document.getElementById('g6-over').querySelector('p').innerText = win ? "Vocabulaire hydro-stabilisé !" : "Échec de synchronisation lexicale.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G7: Réacteur Hydro-Aero (Clicker frénétique)
+        const G7 = {
+            score: 0, count: 15, timer: null,
+            start() {
+                document.getElementById('g7-over').classList.add('hidden');
+                this.score = 0; this.count = 15;
+                document.getElementById('g7-score').innerText = this.score;
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g7-time').innerText = this.count;
+                    if(this.count <= 0) this.end();
+                }, 1000);
+            },
+            click() {
+                if(this.count <= 0) return;
+                this.score += 35;
+                document.getElementById('g7-score').innerText = this.score;
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+            },
+            end() {
+                clearInterval(this.timer);
+                document.getElementById('g7-over').classList.remove('hidden');
+                document.getElementById('g7-over').querySelector('p').innerText = `Pression maximale atteinte : ${this.score} hPa`;
+                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            }
+        };
+
+        // G8: Logique Linéaire
+        const G8 = {
+            score: 0, ans: 0, count: 30, timer: null,
+            start() {
+                document.getElementById('g8-over').classList.add('hidden');
+                this.score = 0; this.count = 30;
+                document.getElementById('g8-score').innerText = this.score;
+                this.next();
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g8-time').innerText = this.count;
+                    if(this.count <= 0) this.end(false);
+                }, 1000);
+            },
+            next() {
+                let a = Math.floor(Math.random() * 12) + 2;
+                let b = Math.floor(Math.random() * 12) + 2;
+                this.ans = a + b;
+                document.getElementById('g8-equation').innerText = `${a} + ${b} = ?`;
+                let opts = document.getElementById('g8-opts'); opts.innerHTML = "";
+                let answers = [this.ans, this.ans+2, this.ans-3, this.ans+5].sort(() => Math.random() - 0.5);
+                answers.forEach(val => {
+                    let btn = document.createElement('button'); btn.className = "sphinx-btn";
+                    btn.innerText = val; btn.onclick = () => this.guess(val);
+                    opts.appendChild(btn);
+                });
+            },
+            guess(val) {
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                if(val === this.ans) {
+                    this.score++; document.getElementById('g8-score').innerText = this.score;
+                    if(this.score >= 4) this.end(true);
+                    else this.next();
+                } else { this.end(false); }
+            },
+            end(win) {
+                clearInterval(this.timer);
+                document.getElementById('g8-over').classList.remove('hidden');
+                document.getElementById('g8-over').querySelector('p').innerText = win ? "Algorithme clarifié !" : "Erreur de flux arithmétique.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G9: Polarité Binaire
+        const G9 = {
+            state: [], count: 25, timer: null,
+            start() {
+                document.getElementById('g9-over').classList.add('hidden');
+                this.count = 25;
+                let grid = document.getElementById('g9-grid'); grid.innerHTML = "";
+                this.state = [];
+                for(let i=0; i<9; i++) {
+                    let st = Math.random() > 0.5;
+                    this.state.push(st);
+                    let cell = document.createElement('div');
+                    cell.className = "matrix-cell " + (st ? "on" : "off");
+                    cell.innerText = st ? "1" : "0";
+                    cell.onclick = () => this.toggle(i);
+                    grid.appendChild(cell);
+                }
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g9-time').innerText = this.count;
+                    if(this.count <= 0) this.end(false);
+                }, 1000);
+            },
+            toggle(idx) {
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                // Effet de bascule en croix simplifié
+                const targets = [idx, idx-1, idx+1, idx-3, idx+3];
+                targets.forEach(t => {
+                    if(t >= 0 && t < 9) {
+                        if(t === idx-1 && idx % 3 === 0) return;
+                        if(t === idx+1 && idx % 3 === 2) return;
+                        this.state[t] = !this.state[t];
+                    }
+                });
+                let cells = document.querySelectorAll('#g9-grid .matrix-cell');
+                cells.forEach((c, i) => {
+                    c.className = "matrix-cell " + (this.state[i] ? "on" : "off");
+                    c.innerText = this.state[i] ? "1" : "0";
+                });
+                if(this.state.every(s => s === true)) this.end(true);
+            },
+            end(win) {
+                clearInterval(this.timer);
+                document.getElementById('g9-over').classList.remove('hidden');
+                document.getElementById('g9-over').querySelector('p').innerText = win ? "Vannes alignées, flux fluide !" : "Pression déséquilibrée.";
+                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
+            }
+        };
+
+        // G10: Brèche Temporelle
+        const G10 = {
+            score: 0, count: 15, timer: null,
+            start() {
+                document.getElementById('g10-over').classList.add('hidden');
+                this.score = 0; this.count = 15;
+                document.getElementById('g10-score').innerText = this.score;
+                document.getElementById('g10-target').classList.remove('hidden');
+                this.move();
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g10-time').innerText = this.count;
+                    if(this.count <= 0) this.end();
+                }, 1000);
+            },
+            move() {
+                let t = document.getElementById('g10-target');
+                let sz = Math.floor(Math.random() * 30) + 30;
+                t.style.width = sz + "px"; t.style.height = sz + "px";
+                t.style.left = (15 + Math.random() * 70) + "%";
+                t.style.top = (15 + Math.random() * 60) + "%";
+            },
+            hit() {
+                this.score++; document.getElementById('g10-score').innerText = this.score;
+                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                this.move();
+            },
+            end() {
+                clearInterval(this.timer);
+                document.getElementById('g10-target').classList.add('hidden');
+                document.getElementById('g10-over').classList.remove('hidden');
+                document.getElementById('g10-over').querySelector('p').innerText = `Singularités scellées : ${this.score}`;
+                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            }
+        };
+
+        // G11: Terminus Cascade (Nouveau mini-jeu pour la ligne tronquée)
+        const G11 = {
+            score: 0, count: 20, timer: null, loop: null,
+            start() {
+                document.getElementById('g11-over').classList.add('hidden');
+                this.score = 0; this.count = 20;
+                document.getElementById('g11-score').innerText = this.score;
+                let arena = document.getElementById('g11-arena'); arena.innerHTML = "";
+                
+                clearInterval(this.timer); clearInterval(this.loop);
+                this.timer = setInterval(() => {
+                    this.count--; document.getElementById('g11-time').innerText = this.count;
+                    if(this.count <= 0) this.end();
+                }, 1000);
+
+                this.loop = setInterval(() => {
+                    let d = document.createElement('div');
+                    d.className = "target-dragon"; d.innerText = Math.random() > 0.4 ? "🔵" : "🐬";
+                    d.style.left = "-40px";
+                    d.style.top = (20 + Math.random() * 60) + "%";
+                    d.style.transition = "left 2s linear";
+                    d.onclick = () => { this.score++; document.getElementById('g11-score').innerText = this.score; d.remove(); };
+                    arena.appendChild(d);
+                    setTimeout(() => d.style.left = "110%", 50);
+                    setTimeout(() => d.remove(), 2050);
+                }, 600);
+            },
+            end() {
+                clearInterval(this.timer); clearInterval(this.loop);
+                document.getElementById('g11-over').classList.remove('hidden');
+                document.getElementById('g11-over').querySelector('p').innerText = `Objets collectés sur la cascade : ${this.score}`;
+                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            }
+        };
+    </script>
+</body>
+</html>
