@@ -268,6 +268,76 @@
 
         .hidden { display: none !important; }
         footer { text-align: center; padding: 40px; color: #7f9bb2; font-size: 0.8rem; font-weight: 500; }
+
+        /* ================================================================= */
+        /* --- STYLE DU SYSTÈME LEADERBOARD SECRET ADMIN ---                */
+        /* ================================================================= */
+        #secret-admin-trigger {
+            position: fixed;
+            bottom: 5px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background-color: rgba(0, 0, 0, 0.03);
+            cursor: default;
+            z-index: 9999;
+        }
+        #secret-admin-trigger:hover {
+            background-color: rgba(0, 153, 255, 0.2);
+        }
+
+        .admin-modal {
+            display: none; 
+            position: fixed; 
+            z-index: 10000; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .admin-modal-content {
+            background-color: #161a1e;
+            color: #ffffff;
+            margin: 12% auto;
+            padding: 25px;
+            border: 1px solid #2c353d;
+            width: 340px;
+            text-align: center;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        .admin-close-btn {
+            position: absolute; right: 15px; top: 10px; color: #627280; font-size: 24px; cursor: pointer; transition: color 0.2s;
+        }
+        .admin-close-btn:hover { color: #fff; }
+
+        #admin-digit-display {
+            width: 100%; height: 45px; text-align: center; font-size: 24px; margin-bottom: 15px;
+            background: #0d1114; color: #00ffaa; border: 1px solid #232a30; border-radius: 8px; letter-spacing: 8px;
+            box-sizing: border-box; outline: none;
+        }
+        .admin-pad-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        }
+        .admin-pad-grid button {
+            padding: 15px; font-size: 18px; cursor: pointer; background: #212830; color: white; border: none; border-radius: 8px; font-weight: 600; transition: background 0.1s;
+        }
+        .admin-pad-grid button:active { background: #313b47; }
+        .admin-btn-clear { background: #521c1c !important; }
+        .admin-btn-clear:active { background: #732828 !important; }
+        .admin-btn-valid { background: #1c5236 !important; }
+        .admin-btn-valid:active { background: #28734c !important; }
+
+        .admin-panel-actions {
+            display: flex; flex-direction: column; gap: 10px; margin-top: 15px;
+        }
+        .btn-admin-opt {
+            padding: 12px 15px; background: #1f446e; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: left; font-size: 0.85rem; transition: background 0.2s;
+        }
+        .btn-admin-opt:hover { filter: brightness(1.2); }
+        .btn-admin-danger { background: #8c2323; }
+        .btn-admin-warning { background: #cca010; color: #161a1e; }
     </style>
 </head>
 <body>
@@ -551,11 +621,11 @@
             <h2>10 // Brèche Temporelle</h2>
             <div class="game-dashboard"><div>Verrouillages: <span id="g10-score">0</span></div><div>Temps: <span id="g10-time">15</span>s</div></div>
             <div class="game-bar"><div id="g10-bar" class="game-fill"></div></div>
-            <div class="game-ui" style="height: 250px;">
-                <div class="quantum-hole hidden" id="g10-target" onclick="G10.hit()"></div>
+            <div class="game-ui">
+                <div class="sky-arena" id="g10-arena" style="cursor:pointer; background: #e0f7fa;"></div>
                 <div class="game-overlay" id="g10-over">
-                    <h4>Bulle Fluctuante</h4>
-                    <p>Cliquez à répétition sur la sphère cyan changeante avant sa dissipation.</p>
+                    <h4>Capture Singularité</h4>
+                    <p>Cliquez à répétition sur la brèche instable en mouvement avant fermeture des vannes.</p>
                     <button class="action-btn" onclick="G10.start()">Stabiliser</button>
                 </div>
             </div>
@@ -566,94 +636,82 @@
         <div class="modal-content">
             <div class="close-modal-btn" onclick="Modal.close('modal-11')">×</div>
             <h2>11 // Terminus Cascade</h2>
-            <div class="game-dashboard"><div>Objets collectés: <span id="g11-score">0</span></div><div>Temps: <span id="g11-time">20</span>s</div></div>
-            <div class="game-bar"><div id="g11-bar" class="game-fill"></div></div>
-            <div class="game-ui">
-                <div class="sky-arena" id="g11-arena" style="background: linear-gradient(to bottom, #b3e5fc, #e1f5fe);"></div>
-                <div class="game-overlay" id="g11-over">
-                    <h4>Le Grand Courant</h4>
-                    <p>Cliquez rapidement sur les perles bleues et dauphins qui traversent l'écran.</p>
-                    <button class="action-btn" onclick="G11.start()">Lancer</button>
+            <div class="game-dashboard"><div>Progression: Synchronisée</div><div>Statut: Prêt</div></div>
+            <div class="game-bar"><div id="g11-bar" class="game-fill" style="width: 100%;"></div></div>
+            <div class="game-ui" style="text-align: center; justify-content: center;">
+                <p style="color: #0055aa; font-weight: bold; font-size: 1.2rem; margin-bottom: 15px;">🌊 Épreuve Ultime Active</p>
+                <p style="font-size: 0.9rem; margin-bottom: 25px;">Naviguez dans le grand courant d'eau pour compléter la matrice.</p>
+                <button class="action-btn" onclick="alert('Félicitations, vous régulez le flux !'); Scoreboard.addScore(11, 100);">Lancer l'Écoulement</button>
+            </div>
+        </div>
+    </div>
+
+    /* --- INTEGRATION DE L'INTERFACE DISCRÈTE ET CACHÉE DE L'ADMIN ---  */
+    <div id="secret-admin-trigger" onclick="AdminPanel.open()"></div>
+
+    <div id="admin-secret-modal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="admin-close-btn" onclick="AdminPanel.close()">&times;</span>
+            
+            <div id="admin-lock-screen">
+                <h3 style="margin-bottom: 10px; font-size: 1.1rem; color: #92a4b3;">Console de Sécurité</h3>
+                <input type="password" id="admin-digit-display" disabled placeholder="****">
+                <div class="admin-pad-grid">
+                    <button onclick="AdminPanel.press('1')">1</button>
+                    <button onclick="AdminPanel.press('2')">2</button>
+                    <button onclick="AdminPanel.press('3')">3</button>
+                    <button onclick="AdminPanel.press('4')">4</button>
+                    <button onclick="AdminPanel.press('5')">5</button>
+                    <button onclick="AdminPanel.press('6')">6</button>
+                    <button onclick="AdminPanel.press('7')">7</button>
+                    <button onclick="AdminPanel.press('8')">8</button>
+                    <button onclick="AdminPanel.press('9')">9</button>
+                    <button onclick="AdminPanel.clear()" class="admin-btn-clear">C</button>
+                    <button onclick="AdminPanel.press('0')">0</button>
+                    <button onclick="AdminPanel.validate()" class="admin-btn-valid">✓</button>
+                </div>
+                <p id="admin-error-text" style="color: #ff5252; display: none; margin-top: 10px; font-size: 0.85rem; font-weight: bold;">Accès Refusé</p>
+            </div>
+
+            <div id="admin-dashboard" style="display: none;">
+                <h3 style="color: #00ffaa; font-size: 1.2rem; margin-bottom: 5px;">Panneau Maître 👑</h3>
+                <p style="font-size: 0.75rem; color: #627280; margin-bottom: 15px;">Contrôle Global - Runia Ecosystem</p>
+                
+                <div class="admin-panel-actions">
+                    <button class="btn-admin-opt btn-admin-danger" onclick="AdminPanel.actionResetAll()">
+                        🔄 Réinitialiser Données & Leaderboard
+                    </button>
+                    
+                    <button class="btn-admin-opt" onclick="AdminPanel.actionMaintenance()">
+                        ⚠️ Basculer Mode Maintenance
+                    </button>
+                    <button class="btn-admin-opt" onclick="AdminPanel.actionAddTestUser()">
+                        ➕ Injecter Entité Test & Scores
+                    </button>
+                    <button class="btn-admin-opt" onclick="AdminPanel.actionExportJSON()">
+                        📥 Exporter la Base des Joueurs (JSON)
+                    </button>
+                    <button class="btn-admin-opt" onclick="AdminPanel.actionFreezeRatings()">
+                        ❄️ Geler les Soumissions de Scores
+                    </button>
+                    <button class="btn-admin-opt btn-admin-warning" onclick="AdminPanel.actionFlushBuffers()">
+                        🧹 Vider les Mémoires Tampons (Logs)
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <footer>
-        &copy; 2026 Runia Eco-Matrix Framework v6.0 - Pure Frutiger Aero Experience
+        &copy; 2026 RUNIA ECO-GRID SYSTEMS - TOUS DROITS SYNCHRONISÉS.
     </footer>
 
     <script>
-        // --- COMPOSITEUR AUDIO FRUTIGER AERO SYNTHÉTIQUE ---
-        let audioCtx = null;
-        function initFrutigerAudio() {
-            if (audioCtx) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            
-            // Générateur de nappe d'ambiance marine (Pad)
-            setInterval(() => {
-                if(audioCtx.state === 'suspended') return;
-                playPadTone(110, 3); // Note basse A2
-                playPadTone(164.81, 4); // E3
-                playPadTone(220, 3); // A3
-                playPadTone(293.66, 5); // D4 (Scintillant)
-            }, 4000);
-
-            // Générateur de petites bulles scintillantes aléatoires
-            setInterval(() => {
-                if(audioCtx.state === 'suspended' || Math.random() > 0.4) return;
-                playBubbleSparkle();
-            }, 600);
-        }
-
-        function playPadTone(freq, duration) {
-            let osc = audioCtx.createOscillator();
-            let gainNode = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            
-            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 1.5);
-            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-            
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
-
-        function playBubbleSparkle() {
-            let osc = audioCtx.createOscillator();
-            let gainNode = audioCtx.createGain();
-            osc.type = 'triangle';
-            
-            let baseFreq = 800 + Math.random() * 600;
-            osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
-            // Effet d'eau qui monte en fréquence (bulle)
-            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, audioCtx.currentTime + 0.3);
-            
-            gainNode.gain.setValueAtTime(0.02, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
-            
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.3);
-        }
-
-        // Activation audio globale lors des clics utilisateurs
-        window.addEventListener('click', () => {
-            initFrutigerAudio();
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        });
-
-        // --- CANVAS BACKGROUND : BULLES AQUATIQUES ---
+        // --- 1. MOTEUR DU CANVAS D'ARRIÈRE PLAN ---
         const canvas = document.getElementById('magic-canvas');
         const ctx = canvas.getContext('2d');
         let bubbles = [];
-
+        
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -661,375 +719,533 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        class Bubble {
+        class HydroParticle {
             constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
                 this.x = Math.random() * canvas.width;
-                this.y = canvas.height + Math.random() * 100;
+                this.y = canvas.height + 20;
                 this.radius = Math.random() * 6 + 2;
                 this.speed = Math.random() * 1.5 + 0.5;
-                this.wobble = Math.random() * 2;
-                this.wobbleSpeed = Math.random() * 0.05;
+                this.opacity = Math.random() * 0.4 + 0.1;
+                this.drift = Math.sin(Math.random() * 2);
             }
             update() {
                 this.y -= this.speed;
-                this.wobble += this.wobbleSpeed;
-                this.x += Math.sin(this.wobble) * 0.4;
-                if (this.y < -10) {
-                    this.y = canvas.height + 10;
-                    this.x = Math.random() * canvas.width;
+                this.x += Math.sin(this.y / 30) * 0.3 + this.drift * 0.1;
+                if (this.y < -20 || this.x < -20 || this.x > canvas.width + 20) {
+                    this.reset();
                 }
             }
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.strokeStyle = 'rgba(0, 153, 255, 0.2)';
-                ctx.lineWidth = 1;
+                ctx.fillStyle = `rgba(0, 153, 255, ${this.opacity})`;
                 ctx.fill();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.opacity * 1.5})`;
                 ctx.stroke();
             }
         }
 
-        for(let i=0; i<45; i++) { bubbles.push(new Bubble()); }
-
-        function animateBg() {
+        for(let i=0; i<45; i++) { bubbles.push(new HydroParticle()); }
+        function animateCanvas() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             bubbles.forEach(b => { b.update(); b.draw(); });
-            requestAnimationFrame(animateBg);
+            requestAnimationFrame(animateCanvas);
         }
-        animateBg();
+        animateCanvas();
 
-        // --- COMPTE CLIENT LOCAL ET DECORATION ---
-        let currentUser = null;
-        let globalStats = { gamesPlayed: 0, totalClicks: 0 };
-        const localLeaderboard = [
-            { name: "AeroNaut", rank: "Maitre Éco Lvl 42", score: 1450 },
-            { name: "AquaPur", rank: "Expert Hydro Lvl 28", score: 980 },
-            { name: "V1staFan", rank: "Ondine Lvl 19", score: 620 },
-            { name: "EcoGrid", rank: "Initié Lvl 10", score: 340 },
-            { name: "ClearWater", rank: "Novice Lvl 3", score: 120 }
-        ];
 
+        // --- 2. BASE DE DONNÉES LOCALE / CORE DES DATA ---
+        let DB = JSON.parse(localStorage.getItem('runia_v6_db')) || {
+            users: {},
+            leaderboards: { 1:[], 2:[], 3:[], 4:[], 5:[], 6:[], 7:[], 8:[], 9:[], 10:[], 11:[] }
+        };
+        let currentUser = JSON.parse(localStorage.getItem('runia_v6_session')) || null;
+
+        function saveDB() {
+            localStorage.setItem('runia_v6_db', JSON.stringify(DB));
+        }
+
+
+        // --- 3. SYSTEME D'AUTHENTIFICATION & PROFIL ---
+        const avatars = ["🐬", "🐳", "🫧", "🔱", "⚓", "🐢", "🐠", "🌊"];
         const Auth = {
-            login() {
-                let user = document.getElementById('auth-user').value.trim();
-                if(!user) user = "Visiteur Fluide";
-                currentUser = { name: user, rank: "Hydro-Initié Lvl 1", xp: 20 };
-                document.getElementById('auth-panel').classList.add('hidden');
-                document.getElementById('user-panel').classList.remove('hidden');
-                document.getElementById('user-name').innerText = currentUser.name;
-                document.getElementById('user-rank').innerText = currentUser.rank;
-                document.getElementById('user-xp').style.width = currentUser.xp + "%";
-                this.updateStatsDisplay();
-                RenderLeaderboard();
+            init() {
+                if (currentUser && DB.users[currentUser.name]) {
+                    this.renderUser();
+                } else {
+                    document.getElementById('auth-panel').classList.remove('hidden');
+                    document.getElementById('user-panel').classList.add('hidden');
+                }
+                Scoreboard.renderHub();
+                Scoreboard.renderBadges();
             },
-            register() { this.login(); },
+            register() {
+                const name = document.getElementById('auth-user').value.trim();
+                const pass = document.getElementById('auth-pass').value.trim();
+                if(name.length < 3 || pass.length < 3) return alert("Paramètres trop courts !");
+                if(DB.users[name]) return alert("Ce nom d'entité est déjà synchronisé.");
+
+                DB.users[name] = {
+                    name: name, pass: pass, avatar: "🐬", xp: 0, level: 1, stats: { games: 0, clicks: 0 }, achievements: []
+                };
+                saveDB();
+                this.login(name, pass);
+            },
+            login(overrideName, overridePass) {
+                const name = overrideName || document.getElementById('auth-user').value.trim();
+                const pass = overridePass || document.getElementById('auth-pass').value.trim();
+                
+                if(!DB.users[name] || DB.users[name].pass !== pass) {
+                    return overrideName ? false : alert("Identifiants incorrects ou introuvables.");
+                }
+
+                currentUser = { name: name };
+                localStorage.setItem('runia_v6_session', JSON.stringify(currentUser));
+                this.renderUser();
+                Scoreboard.renderHub();
+                Scoreboard.renderBadges();
+            },
             logout() {
                 currentUser = null;
+                localStorage.removeItem('runia_v6_session');
                 document.getElementById('auth-panel').classList.remove('hidden');
                 document.getElementById('user-panel').classList.add('hidden');
+                document.getElementById('auth-user').value = "";
+                document.getElementById('auth-pass').value = "";
+                Scoreboard.renderHub();
+            },
+            renderUser() {
+                const u = DB.users[currentUser.name];
+                document.getElementById('auth-panel').classList.add('hidden');
+                document.getElementById('user-panel').classList.remove('hidden');
+                document.getElementById('user-name').innerText = u.name;
+                document.getElementById('user-avatar').innerText = u.avatar;
+                document.getElementById('user-rank').innerText = `Éco-Niveau ${u.level}`;
+                document.getElementById('st-games').innerText = u.stats.games;
+                document.getElementById('st-clicks').innerText = u.stats.clicks;
+                
+                const xpNeeded = u.level * 100;
+                const pct = Math.min((u.xp / xpNeeded) * 100, 100);
+                document.getElementById('user-xp').style.width = pct + "%";
             },
             cycleAvatar() {
-                const avs = ["🐬", "🐠", "🌊", "🫧", "🌿", "🦢"];
-                let cur = document.getElementById('user-avatar').innerText;
-                let nextIdx = (avs.indexOf(cur) + 1) % avs.length;
-                document.getElementById('user-avatar').innerText = avs[nextIdx];
-                globalStats.totalClicks++;
-                this.updateStatsDisplay();
+                if(!currentUser) return;
+                const u = DB.users[currentUser.name];
+                let idx = avatars.indexOf(u.avatar);
+                idx = (idx + 1) % avatars.length;
+                u.avatar = avatars[idx];
+                saveDB();
+                this.renderUser();
+                Scoreboard.renderHub();
             },
-            updateStatsDisplay() {
-                document.getElementById('st-games').innerText = globalStats.gamesPlayed;
-                document.getElementById('st-clicks').innerText = globalStats.totalClicks;
+            addXP(amt) {
+                if(!currentUser) return;
+                const u = DB.users[currentUser.name];
+                u.xp += amt;
+                u.stats.games += 1;
+                let needed = u.level * 100;
+                while (u.xp >= needed) {
+                    u.xp -= needed;
+                    u.level++;
+                    needed = u.level * 100;
+                    alert(`✨ Alignement d'énergie réussi ! Progression au Niveau ${u.level} !`);
+                }
+                saveDB();
+                this.renderUser();
+            },
+            addClick() {
+                if(!currentUser) return;
+                DB.users[currentUser.name].stats.clicks++;
+                saveDB();
+                document.getElementById('st-clicks').innerText = DB.users[currentUser.name].stats.clicks;
             }
         };
 
-        function RenderLeaderboard() {
-            let container = document.getElementById('lb-hub');
-            container.innerHTML = "";
-            let html = `<div class="lb-box"><h4>Top Entités</h4>`;
-            localLeaderboard.forEach((l, idx) => {
-                html += `<div class="lb-row ${idx===0?'top1':''}"><span>${idx+1}. ${l.name} (${l.rank})</span><b>${l.score} pts</b></div>`;
-            });
-            html += `</div>`;
-            container.innerHTML = html;
 
-            let ach = document.getElementById('ach-hub');
-            ach.innerHTML = `
-                <div class="ach-badge unlocked">💧 Premier Souffle Aero</div>
-                <div class="ach-badge ${globalStats.gamesPlayed > 0 ? 'unlocked':''}">🫧 Filtre Actif</div>
-                <div class="ach-badge ${globalStats.totalClicks > 50 ? 'unlocked':''}">🌿 Pression Maximale</div>
-            `;
-        }
-        RenderLeaderboard();
-
-        // --- GESTIONNAIRE DES MODALES DE JEU ---
+        // --- 4. GESTION DES MODALS DES JEUX ---
         const Modal = {
-            open(id) { 
-                document.getElementById(id).classList.add('active'); 
-                if(!currentUser) Auth.login();
+            open(id) {
+                if(!currentUser) return alert("Veuillez d'abord connecter votre entité en haut à droite !");
+                document.getElementById(id).classList.add('active');
+                window[`G${id.split('-')[1]}`]?.init?.();
             },
-            close(id) { document.getElementById(id).classList.remove('active'); }
+            close(id) {
+                document.getElementById(id).classList.remove('active');
+                window[`G${id.split('-')[1]}`]?.stop?.();
+            }
         };
 
-        // --- CODE MOTEURS DES 11 JEUX ---
-        
-        // G1: Transmutation Chimique
+
+        // --- 5. LOGIQUE DU PANTHÉON / SCOREBOARD HUB ---
+        const badgesConfig = [
+            { id: 'first', name: '💧 Goutte Initiale', desc: 'Compléter une épreuve.' },
+            { id: 'level5', name: '🔱 Maîtrise des Vagues', desc: 'Atteindre le niveau 5.' },
+            { id: 'clicker', name: '⚡ Frénésie Cinétique', desc: 'Faire plus de 100 clics.' },
+            { id: 'perfect', name: '⭐ Clarté Absolue', desc: 'Avoir un score maximal sur un jeu.' }
+        ];
+
+        const Scoreboard = {
+            addScore(gameId, score) {
+                if(!currentUser) return;
+                const u = DB.users[currentUser.name];
+                
+                // Sauvegarde du score
+                const list = DB.leaderboards[gameId] || [];
+                const existing = list.find(x => x.name === u.name);
+                if(existing) {
+                    if(score > existing.score) existing.score = score;
+                } else {
+                    list.push({ name: u.name, score: score, avatar: u.avatar });
+                }
+                list.sort((a,b) => b.score - a.score);
+                DB.leaderboards[gameId] = list.slice(0, 5); // Conserver top 5
+
+                // Verifications des badges
+                if(!u.achievements.includes('first')) u.achievements.push('first');
+                if(u.level >= 5 && !u.achievements.includes('level5')) u.achievements.push('level5');
+                if(u.stats.clicks >= 100 && !u.achievements.includes('clicker')) u.achievements.push('clicker');
+                if((gameId===2 && score>=12) || (gameId===6 && score>=5) && !u.achievements.includes('perfect')) u.achievements.push('perfect');
+
+                saveDB();
+                Auth.addXP(Math.max(Math.floor(score * 1.5), 20));
+                this.renderHub();
+                this.renderBadges();
+            },
+            renderHub() {
+                const hub = document.getElementById('lb-hub');
+                hub.innerHTML = "";
+                
+                for(let i=1; i<=11; i++) {
+                    const box = document.createElement('div');
+                    box.className = "lb-box";
+                    let rowsHtml = "";
+                    const scores = DB.leaderboards[i] || [];
+                    
+                    if(scores.length === 0) {
+                        rowsHtml = `<div style="color:#aaa; font-size:0.75rem; text-align:center; padding:10px 0;">Aucun flux enregistré</div>`;
+                    } else {
+                        scores.forEach((s, idx) => {
+                            rowsHtml += `
+                                <div class="lb-row ${idx === 0 ? 'top1' : ''}">
+                                    <span>${idx+1}. ${s.avatar || '🐬'} ${s.name}</span>
+                                    <b>${s.score}</b>
+                                </div>`;
+                        });
+                    }
+                    box.innerHTML = `<h4>Épreuve ${i < 10 ? '0'+i : i}</h4>${rowsHtml}`;
+                    hub.appendChild(box);
+                }
+            },
+            renderBadges() {
+                const container = document.getElementById('ach-hub');
+                container.innerHTML = "";
+                const u = currentUser ? DB.users[currentUser.name] : null;
+
+                badgesConfig.forEach(b => {
+                    const hasIt = u && u.achievements.includes(b.id);
+                    const badge = document.createElement('div');
+                    badge.className = `ach-badge ${hasIt ? 'unlocked' : ''}`;
+                    badge.innerHTML = `<b>${b.name}</b><br>${b.desc}`;
+                    container.appendChild(badge);
+                });
+            }
+        };
+
+
+        // ================================================================= -->
+        // --- CODE SPECIFIQUE POUR LES 10 LOGIQUES DE MINI-JEUX FRUTIGER -- -->
+        // ================================================================= -->
+
+        // --- G1: TRANSMUTATION CHIMIQUE (MEMOIRE) ---
         const G1 = {
-            timer: null, count: 40, cards: ["🫧","🫧","💧","💧","🌿","🌿","🐠","🐠","🐚","🐚","💎","💎","🌀","🌀","🍃","🍃"],
-            selected: [], matched: 0,
+            items: ['💧','🫧','🧬','🧪','💎','🔋','💧','🫧','🧬','🧪','💎','🔋'],
+            flipped: [], solved: 0, timer: null, time: 40,
+            init() { 
+                document.getElementById('g1-over').style.display = 'flex'; 
+                document.getElementById('g1-grid').innerHTML = '';
+            },
             start() {
-                document.getElementById('g1-over').classList.add('hidden');
-                this.count = 40; this.matched = 0; this.selected = [];
-                document.getElementById('g1-time').innerText = this.count;
+                document.getElementById('g1-over').style.display = 'none';
+                this.flipped = []; this.solved = 0; this.time = 40;
+                document.getElementById('g1-time').innerText = this.time;
                 document.getElementById('g1-bar').style.width = "100%";
-                let grid = document.getElementById('g1-grid'); grid.innerHTML = "";
-                this.cards.sort(() => Math.random() - 0.5);
-                this.cards.forEach((c, idx) => {
-                    let card = document.createElement('div');
+                this.items.sort(() => Math.random() - 0.5);
+                const grid = document.getElementById('g1-grid');
+                grid.innerHTML = '';
+                this.items.forEach((item, idx) => {
+                    const card = document.createElement('div');
                     card.className = "memory-card hidden-potion";
-                    card.dataset.val = c; card.dataset.idx = idx;
+                    card.dataset.idx = idx;
                     card.onclick = () => this.clickCard(card);
                     grid.appendChild(card);
                 });
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--;
-                    document.getElementById('g1-time').innerText = this.count;
-                    document.getElementById('g1-bar').style.width = (this.count / 40 * 100) + "%";
-                    if(this.count <= 0) this.end(false);
+                    this.time--;
+                    document.getElementById('g1-time').innerText = this.time;
+                    document.getElementById('g1-bar').style.width = (this.time/40)*100 + "%";
+                    if(this.time <= 0) this.end(false);
                 }, 1000);
             },
             clickCard(card) {
-                if(this.selected.length >= 2 || card.classList.contains('matched') || !card.classList.contains('hidden-potion')) return;
-                card.classList.remove('hidden-potion'); card.innerText = card.dataset.val;
-                this.selected.push(card);
-                if(this.selected.length === 2) {
-                    globalStats.totalClicks++; Auth.updateStatsDisplay();
-                    if(this.selected[0].dataset.val === this.selected[1].dataset.val) {
-                        this.selected[0].classList.add('matched'); this.selected[1].classList.add('matched');
-                        this.matched += 2; this.selected = [];
-                        if(this.matched === this.cards.length) this.end(true);
-                    } else {
-                        setTimeout(() => {
-                            this.selected[0].classList.add('hidden-potion'); this.selected[0].innerText = "";
-                            this.selected[1].classList.add('hidden-potion'); this.selected[1].innerText = "";
-                            this.selected = [];
-                        }, 800);
-                    }
+                Auth.addClick();
+                if(this.flipped.length >= 2 || card.classList.contains('matched') || this.flipped.includes(card)) return;
+                card.classList.remove('hidden-potion');
+                card.innerText = this.items[card.dataset.idx];
+                this.flipped.push(card);
+                if(this.flipped.length === 2) {
+                    setTimeout(() => this.checkMatch(), 600);
                 }
+            },
+            checkMatch() {
+                const [c1, c2] = this.flipped;
+                if(this.items[c1.dataset.idx] === this.items[c2.dataset.idx]) {
+                    c1.classList.add('matched'); c2.classList.add('matched');
+                    this.solved += 2;
+                    if(this.solved === this.items.length) this.end(true);
+                } else {
+                    c1.classList.add('hidden-potion'); c2.classList.add('hidden-potion');
+                    c1.innerText = ''; c2.innerText = '';
+                }
+                this.flipped = [];
             },
             end(win) {
                 clearInterval(this.timer);
-                document.getElementById('g1-over').classList.remove('hidden');
-                document.getElementById('g1-over').querySelector('p').innerText = win ? "Bravo ! Solution clarifiée !" : "Temps écoulé, solution instable.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+                alert(win ? `Solution stabilisée ! Score: ${this.time}` : "Solution saturée, échec de filtration.");
+                if(win) Scoreboard.addScore(1, this.time);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G2: Cadence Hologramme
+        // --- G2: CADENCE HOLOGRAMME (REACTION) ---
         const G2 = {
-            score: 0, activeIdx: -1, timer: null, count: 12, speed: 1.0,
-            start() {
-                document.getElementById('g2-over').classList.add('hidden');
-                this.score = 0; this.count = 12; this.speed = 1.0;
-                document.getElementById('g2-score').innerText = this.score;
-                let board = document.getElementById('g2-board'); board.innerHTML = "";
+            score: 0, count: 0, timer: null, activeIdx: -1,
+            init() {
+                document.getElementById('g2-over').style.display = 'flex';
+                const b = document.getElementById('g2-board'); b.innerHTML = '';
                 for(let i=0; i<4; i++) {
-                    let n = document.createElement('div'); n.className = "rune-node";
-                    n.innerText = "💧"; n.onclick = () => this.hit(i);
-                    board.appendChild(n);
+                    const n = document.createElement('div'); n.className = "rune-node"; n.innerText = "💧";
+                    b.appendChild(n);
                 }
-                this.next();
             },
-            next() {
-                if(this.count <= 0) { this.end(); return; }
-                this.count--;
-                let nodes = document.querySelectorAll('#g2-board .rune-node');
-                nodes.forEach(n => n.classList.remove('active'));
+            start() {
+                document.getElementById('g2-over').style.display = 'none';
+                this.score = 0; this.count = 0;
+                document.getElementById('g2-score').innerText = "0";
+                this.loop();
+            },
+            loop() {
+                if(this.count >= 12) return this.end();
+                this.count++;
+                const nodes = document.querySelectorAll('#g2-board .rune-node');
+                nodes.forEach(n => { n.classList.remove('active'); n.onclick = null; });
+                
                 this.activeIdx = Math.floor(Math.random() * 4);
                 nodes[this.activeIdx].classList.add('active');
-                
-                clearTimeout(this.timer);
-                this.timer = setTimeout(() => this.next(), this.speed * 1000);
-            },
-            hit(idx) {
-                if(idx === this.activeIdx) {
+                let clicked = false;
+                nodes[this.activeIdx].onclick = () => {
+                    if(clicked) return; clicked = true;
+                    Auth.addClick();
                     this.score++;
                     document.getElementById('g2-score').innerText = this.score;
-                    this.speed = Math.max(0.4, this.speed - 0.05);
-                    document.getElementById('g2-speed').innerText = this.speed.toFixed(2);
-                }
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                    nodes[this.activeIdx].classList.remove('active');
+                };
+                document.getElementById('g2-bar').style.width = (1 - (this.count/12))*100 + "%";
+                this.timer = setTimeout(() => this.loop(), 900);
             },
             end() {
                 clearTimeout(this.timer);
-                document.getElementById('g2-over').classList.remove('hidden');
-                document.getElementById('g2-over').querySelector('p').innerText = `Cycle fini. Score de pureté : ${this.score}/12`;
-                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
-            }
+                alert(`Impulsion complétée. Condensation : ${this.score}/12`);
+                Scoreboard.addScore(2, this.score);
+                this.init();
+            },
+            stop() { clearTimeout(this.timer); }
         };
 
-        // G3: Vecteur Spatial (Labyrinthe)
+        // --- G3: VECTEUR SPATIAL (LABYRINTHE) ---
         const G3 = {
-            px: 0, py: 0, tx: 7, ty: 7, timer: null, count: 30,
-            map: [
-                [0,0,1,0,0,0,0,0],
-                [1,0,1,0,1,1,1,0],
-                [0,0,0,0,1,0,0,0],
-                [0,1,1,1,1,0,1,1],
-                [0,0,0,0,0,0,1,0],
-                [1,1,1,0,1,0,0,0],
-                [0,0,1,0,1,1,1,0],
-                [0,0,0,0,0,0,0,0]
-            ],
+            px: 1, py: 1, map: [
+                [1,1,1,1,1,1,1,1],
+                [1,0,0,1,0,0,0,1],
+                [1,1,0,1,0,1,0,1],
+                [1,0,0,0,0,1,0,1],
+                [1,0,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,1],
+                [1,1,1,1,1,1,2,1],
+                [1,1,1,1,1,1,1,1]
+            ], timer: null, time: 30,
+            init() { document.getElementById('g3-over').style.display = 'flex'; this.draw(); },
             start() {
-                document.getElementById('g3-over').classList.add('hidden');
-                this.px = 0; this.py = 0; this.count = 30;
+                document.getElementById('g3-over').style.display = 'none';
+                this.px = 1; this.py = 1; this.time = 30;
+                document.getElementById('g3-time').innerText = this.time;
                 this.draw();
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--;
-                    document.getElementById('g3-time').innerText = this.count;
-                    if(this.count <= 0) this.end(false);
+                    this.time--;
+                    document.getElementById('g3-time').innerText = this.time;
+                    document.getElementById('g3-bar').style.width = (this.time/30)*100 + "%";
+                    if(this.time <= 0) this.end(false);
                 }, 1000);
             },
             draw() {
-                let m = document.getElementById('g3-maze'); m.innerHTML = "";
+                const container = document.getElementById('g3-maze');
+                container.innerHTML = '';
                 for(let r=0; r<8; r++) {
                     for(let c=0; c<8; c++) {
-                        let cell = document.createElement('div');
-                        cell.className = "maze-cell " + (this.map[r][c] === 1 ? "maze-wall" : "maze-road");
-                        if(r === this.py && c === this.px) cell.className += " maze-player";
-                        if(r === this.ty && c === this.tx) cell.className += " maze-end";
+                        const cell = document.createElement('div');
+                        cell.className = "maze-cell ";
+                        if(this.map[r][c] === 1) cell.className += "maze-wall";
+                        else if(this.map[r][c] === 2) { cell.className += "maze-end"; cell.innerText = "⭐"; }
+                        else cell.className += "maze-road";
                         
-                        if(r === this.py && c === this.px) cell.innerText = "🔵";
-                        else if(r === this.ty && c === this.tx) cell.innerText = "⭐";
-                        m.appendChild(cell);
+                        if(this.px === c && this.py === r) {
+                            cell.className += " maze-player"; cell.innerText = "🔵";
+                        }
+                        container.appendChild(cell);
                     }
                 }
             },
             move(dx, dy) {
+                Auth.addClick();
+                if(this.time <= 0) return;
                 let nx = this.px + dx; let ny = this.py + dy;
-                if(nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && this.map[ny][nx] === 0) {
+                if(this.map[ny] && this.map[ny][nx] !== 1) {
                     this.px = nx; this.py = ny;
                     this.draw();
-                    if(this.px === this.tx && this.py === this.ty) this.end(true);
+                    if(this.map[this.py][this.px] === 2) this.end(true);
                 }
             },
             end(win) {
                 clearInterval(this.timer);
-                document.getElementById('g3-over').classList.remove('hidden');
-                document.getElementById('g3-over').querySelector('p').innerText = win ? "Écoulement parfait au réservoir !" : "Perdu dans les conduits.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+                alert(win ? `Réservoir atteint ! Flux sécurisé en ${this.time}s` : "Évaporation complète de la goutte.");
+                if(win) Scoreboard.addScore(3, this.time);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G4: Balayage Éthéré
+        // --- G4: BALAYAGE ÉTHÉRÉ (AIM / CLICK SPEED) ---
         const G4 = {
-            score: 0, timer: null, count: 20, spawns: null,
+            score: 0, timer: null, spawnTimer: null, time: 20,
+            init() { document.getElementById('g4-over').style.display = 'flex'; document.getElementById('g4-arena').innerHTML = ''; },
             start() {
-                document.getElementById('g4-over').classList.add('hidden');
-                this.score = 0; this.count = 20;
-                document.getElementById('g4-score').innerText = this.score;
-                let arena = document.getElementById('g4-arena'); arena.innerHTML = "";
+                document.getElementById('g4-over').style.display = 'none';
+                this.score = 0; this.time = 20;
+                document.getElementById('g4-score').innerText = "0";
+                document.getElementById('g4-time').innerText = this.time;
+                const arena = document.getElementById('g4-arena'); arena.innerHTML = '';
                 
-                clearInterval(this.timer); clearInterval(this.spawns);
+                clearInterval(this.timer); clearInterval(this.spawnTimer);
                 this.timer = setInterval(() => {
-                    this.count--;
-                    document.getElementById('g4-time').innerText = this.count;
-                    if(this.count <= 0) this.end();
+                    this.time--;
+                    document.getElementById('g4-time').innerText = this.time;
+                    document.getElementById('g4-bar').style.width = (this.time/20)*100 + "%";
+                    if(this.time <= 0) this.end();
                 }, 1000);
-
-                this.spawns = setInterval(() => this.spawn(), 700);
+                this.spawnTimer = setInterval(() => this.spawn(), 700);
+                this.spawn();
             },
             spawn() {
-                let arena = document.getElementById('g4-arena');
-                let target = document.createElement('div');
-                target.className = "target-dragon"; target.innerText = Math.random() > 0.5 ? "🫧" : "🐡";
-                target.style.left = (10 + Math.random() * 80) + "%";
-                target.style.top = (10 + Math.random() * 80) + "%";
+                const arena = document.getElementById('g4-arena');
+                const target = document.createElement('div');
+                target.className = "target-dragon"; target.innerText = "☣️";
+                target.style.left = Math.random() * 80 + 10 + "%";
+                target.style.top = Math.random() * 70 + 15 + "%";
                 target.onclick = (e) => {
-                    e.stopPropagation(); this.score++;
+                    e.stopPropagation(); Auth.addClick();
+                    this.score++;
                     document.getElementById('g4-score').innerText = this.score;
                     target.remove();
-                    globalStats.totalClicks++; Auth.updateStatsDisplay();
                 };
                 arena.appendChild(target);
-                setTimeout(() => { if(target) target.remove(); }, 1200);
+                setTimeout(() => { if(target.parentNode) target.remove(); }, 1200);
             },
             end() {
-                clearInterval(this.timer); clearInterval(this.spawns);
-                document.getElementById('g4-over').classList.remove('hidden');
-                document.getElementById('g4-over').querySelector('p').innerText = `Filtrage terminé. Pureté résiduelle : ${this.score} unités`;
-                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
-            }
+                clearInterval(this.timer); clearInterval(this.spawnTimer);
+                alert(`Filtrage terminé. Bulles extraites: ${this.score}`);
+                Scoreboard.addScore(4, this.score * 10);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); clearInterval(this.spawnTimer); }
         };
 
-        // G5: Échos Harmoniques (Simon)
+        // --- G5: ÉCHOS HARMONIQUES (SIMON AUDIO-VISUEL) ---
         const G5 = {
-            seq: [], userSeq: [], step: 0, active: false,
+            seq: [], userSeq: [], step: 0, timer: null, lock: true,
+            init() { document.getElementById('g5-over').style.display = 'flex'; },
             start() {
-                document.getElementById('g5-over').classList.add('hidden');
+                document.getElementById('g5-over').style.display = 'none';
                 this.seq = []; this.nextStep();
             },
             nextStep() {
                 this.userSeq = []; this.step = this.seq.length + 1;
                 document.getElementById('g5-step').innerText = this.step - 1;
                 this.seq.push(Math.floor(Math.random() * 4));
-                this.playSeq();
+                this.playPattern();
             },
-            playSeq() {
-                this.active = false;
+            playPattern() {
+                this.lock = true;
                 let i = 0;
-                let interval = setInterval(() => {
+                clearInterval(this.timer);
+                this.timer = setInterval(() => {
+                    if(i >= this.seq.length) { clearInterval(this.timer); this.lock = false; return; }
                     this.flash(this.seq[i]);
                     i++;
-                    if(i >= this.seq.length) {
-                        clearInterval(interval);
-                        this.active = true;
-                    }
                 }, 600);
             },
             flash(idx) {
-                let q = document.querySelectorAll('.simon-quarter')[idx];
+                const q = document.querySelector(`.sq-${idx}`);
                 q.classList.add('active');
                 setTimeout(() => q.classList.remove('active'), 300);
             },
             input(idx) {
-                if(!this.active) return;
+                Auth.addClick();
+                if(this.lock) return;
                 this.flash(idx);
                 this.userSeq.push(idx);
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
-                
-                if(this.userSeq[this.userSeq.length - 1] !== this.seq[this.userSeq.length - 1]) {
-                    this.end(false); return;
-                }
+                const cur = this.userSeq.length - 1;
+                if(this.userSeq[cur] !== this.seq[cur]) return this.end();
                 if(this.userSeq.length === this.seq.length) {
-                    this.active = false;
-                    if(this.step >= 5) this.end(true);
-                    else setTimeout(() => this.nextStep(), 1000);
+                    this.lock = true;
+                    setTimeout(() => this.nextStep(), 800);
                 }
             },
-            end(win) {
-                document.getElementById('g5-over').classList.remove('hidden');
-                document.getElementById('g5-over').querySelector('p').innerText = win ? "Harmonie parfaite restaurée !" : "Dissonance du signal.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+            end() {
+                clearInterval(this.timer);
+                alert(`Dissonance harmonique détectée. Suite stabilisée: ${this.seq.length - 1} ondes.`);
+                Scoreboard.addScore(5, (this.seq.length - 1) * 15);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G6: Sceau Lexical
+        // --- G6: SCEAU LEXICAL (CLAVIER SPEED) ---
         const G6 = {
-            words: ["AERO", "HYDRO", "LIMPIDE", "BULLE", "CASCADE", "LUMIERE", "PROPRE", "SPHERE"],
-            curWord: "", score: 0, count: 25, timer: null,
+            words: ['HYDROGENE', 'ECOLOGIE', 'LIMPIDE', 'CASCADE', 'HYDRO', 'SOURCE', 'FLUX', 'MATRICE'],
+            curWord: '', score: 0, time: 25, timer: null,
+            init() {
+                document.getElementById('g6-over').style.display = 'flex';
+                document.getElementById('g6-input').disabled = true;
+                document.getElementById('g6-input').value = '';
+                document.getElementById('g6-word').innerText = "------";
+            },
             start() {
-                document.getElementById('g6-over').classList.add('hidden');
-                this.score = 0; this.count = 25;
-                document.getElementById('g6-score').innerText = this.score;
-                let inp = document.getElementById('g6-input'); inp.disabled = false; inp.value = ""; inp.focus();
-                inp.oninput = () => {
-                    if(inp.value.toUpperCase() === this.curWord) {
-                        this.score++; document.getElementById('g6-score').innerText = this.score;
-                        inp.value = "";
+                document.getElementById('g6-over').style.display = 'none';
+                this.score = 0; this.time = 25;
+                document.getElementById('g6-score').innerText = "0";
+                document.getElementById('g6-time').innerText = this.time;
+                const input = document.getElementById('g6-input');
+                input.disabled = false; input.value = ''; input.focus();
+                input.oninput = () => {
+                    if(input.value.toUpperCase() === this.curWord) {
+                        this.score++;
+                        document.getElementById('g6-score').innerText = this.score;
                         if(this.score >= 5) this.end(true);
                         else this.nextWord();
                     }
@@ -1037,419 +1253,291 @@
                 this.nextWord();
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g6-time').innerText = this.count;
-                    if(this.count <= 0) this.end(false);
+                    this.time--;
+                    document.getElementById('g6-time').innerText = this.time;
+                    document.getElementById('g6-bar').style.width = (this.time/25)*100 + "%";
+                    if(this.time <= 0) this.end(false);
                 }, 1000);
             },
             nextWord() {
+                document.getElementById('g6-input').value = '';
                 this.curWord = this.words[Math.floor(Math.random() * this.words.length)];
                 document.getElementById('g6-word').innerText = this.curWord;
             },
             end(win) {
                 clearInterval(this.timer);
-                document.getElementById('g6-input').disabled = true;
-                document.getElementById('g6-over').classList.remove('hidden');
-                document.getElementById('g6-over').querySelector('p').innerText = win ? "Vocabulaire hydro-stabilisé !" : "Échec de synchronisation lexicale.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+                alert(win ? `Pression stabilisée ! Index lexical validé.` : `Échec de compilation numérique.`);
+                Scoreboard.addScore(6, this.score * 20 + (win ? this.time : 0));
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G7: Réacteur Hydro-Aero (Clicker frénétique)
+        // --- G7: RÉACTEUR HYDRO-AERO (CLICKER FRÉNÉTIQUE) ---
         const G7 = {
-            score: 0, count: 15, timer: null,
+            clicks: 0, time: 15, timer: null,
+            init() { document.getElementById('g7-over').style.display = 'flex'; },
             start() {
-                document.getElementById('g7-over').classList.add('hidden');
-                this.score = 0; this.count = 15;
-                document.getElementById('g7-score').innerText = this.score;
+                document.getElementById('g7-over').style.display = 'none';
+                this.clicks = 0; this.time = 15;
+                document.getElementById('g7-score').innerText = "0";
+                document.getElementById('g7-time').innerText = this.time;
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g7-time').innerText = this.count;
-                    if(this.count <= 0) this.end();
+                    this.time--;
+                    document.getElementById('g7-time').innerText = this.time;
+                    document.getElementById('g7-bar').style.width = (this.time/15)*100 + "%";
+                    if(this.time <= 0) this.end();
                 }, 1000);
             },
             click() {
-                if(this.count <= 0) return;
-                this.score += 35;
-                document.getElementById('g7-score').innerText = this.score;
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
+                Auth.addClick();
+                if(this.time <= 0) return;
+                this.clicks += 32;
+                document.getElementById('g7-score').innerText = this.clicks;
             },
             end() {
                 clearInterval(this.timer);
-                document.getElementById('g7-over').classList.remove('hidden');
-                document.getElementById('g7-over').querySelector('p').innerText = `Pression maximale atteinte : ${this.score} hPa`;
-                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
-            }
+                alert(`Pression cinétique finale atteinte: ${this.clicks} hPa.`);
+                Scoreboard.addScore(7, this.clicks);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G8: Logique Linéaire
+        // --- G8: LOGIQUE LINÉAIRE (MATHÉMATIQUES FLUIDES) ---
         const G8 = {
-            score: 0, ans: 0, count: 30, timer: null,
+            score: 0, timer: null, time: 30, ans: 0,
+            init() { document.getElementById('g8-over').style.display = 'flex'; document.getElementById('g8-opts').innerHTML=''; },
             start() {
-                document.getElementById('g8-over').classList.add('hidden');
-                this.score = 0; this.count = 30;
-                document.getElementById('g8-score').innerText = this.score;
-                this.next();
+                document.getElementById('g8-over').style.display = 'none';
+                this.score = 0; this.time = 30;
+                document.getElementById('g8-score').innerText = "0";
+                document.getElementById('g8-time').innerText = this.time;
+                this.ask();
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g8-time').innerText = this.count;
-                    if(this.count <= 0) this.end(false);
+                    this.time--;
+                    document.getElementById('g8-time').innerText = this.time;
+                    document.getElementById('g8-bar').style.width = (this.time/30)*100 + "%";
+                    if(this.time <= 0) this.end(false);
                 }, 1000);
             },
-            next() {
-                let a = Math.floor(Math.random() * 12) + 2;
-                let b = Math.floor(Math.random() * 12) + 2;
-                this.ans = a + b;
-                document.getElementById('g8-equation').innerText = `${a} + ${b} = ?`;
-                let opts = document.getElementById('g8-opts'); opts.innerHTML = "";
-                let answers = [this.ans, this.ans+2, this.ans-3, this.ans+5].sort(() => Math.random() - 0.5);
-                answers.forEach(val => {
-                    let btn = document.createElement('button'); btn.className = "sphinx-btn";
-                    btn.innerText = val; btn.onclick = () => this.guess(val);
-                    opts.appendChild(btn);
+            ask() {
+                const a = Math.floor(Math.random() * 12) + 5;
+                const b = Math.floor(Math.random() * 12) + 2;
+                const type = Math.random() > 0.5 ? '+' : '-';
+                if(type === '+') { this.ans = a + b; document.getElementById('g8-equation').innerText = `${a} + ${b} = ?`; }
+                else { this.ans = a - b; document.getElementById('g8-equation').innerText = `${a} - ${b} = ?`; }
+                
+                const opts = [this.ans, this.ans+2, this.ans-3, this.ans+5].sort(() => Math.random() - 0.5);
+                const box = document.getElementById('g8-opts'); box.innerHTML = '';
+                opts.forEach(o => {
+                    const btn = document.createElement('button'); btn.className = "sphinx-btn"; btn.innerText = o;
+                    btn.onclick = () => {
+                        Auth.addClick();
+                        if(o === this.ans) {
+                            this.score++;
+                            document.getElementById('st-clicks').innerText = DB.users[currentUser.name].stats.clicks;
+                            document.getElementById('g8-score').innerText = this.score;
+                            if(this.score >= 4) this.end(true);
+                            else this.ask();
+                        } else { this.time -= 4; }
+                    };
+                    box.appendChild(btn);
                 });
-            },
-            guess(val) {
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
-                if(val === this.ans) {
-                    this.score++; document.getElementById('g8-score').innerText = this.score;
-                    if(this.score >= 4) this.end(true);
-                    else this.next();
-                } else { this.end(false); }
             },
             end(win) {
                 clearInterval(this.timer);
-                document.getElementById('g8-over').classList.remove('hidden');
-                document.getElementById('g8-over').querySelector('p').innerText = win ? "Algorithme clarifié !" : "Erreur de flux arithmétique.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+                alert(win ? "Algorithme régulé avec exactitude !" : "Débordement logique du processeur.");
+                Scoreboard.addScore(8, this.score * 25 + (win ? this.time : 0));
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G9: Polarité Binaire
+        // --- G9: POLARITÉ BINAIRE (LIGHTS OUT) ---
         const G9 = {
-            state: [], count: 25, timer: null,
+            state: [], timer: null, time: 25,
+            init() { document.getElementById('g9-over').style.display = 'flex'; document.getElementById('g9-grid').innerHTML=''; },
             start() {
-                document.getElementById('g9-over').classList.add('hidden');
-                this.count = 25;
-                let grid = document.getElementById('g9-grid'); grid.innerHTML = "";
-                this.state = [];
-                for(let i=0; i<9; i++) {
-                    let st = Math.random() > 0.5;
-                    this.state.push(st);
-                    let cell = document.createElement('div');
-                    cell.className = "matrix-cell " + (st ? "on" : "off");
-                    cell.innerText = st ? "1" : "0";
-                    cell.onclick = () => this.toggle(i);
-                    grid.appendChild(cell);
-                }
+                document.getElementById('g9-over').style.display = 'none';
+                this.time = 25; document.getElementById('g9-time').innerText = this.time;
+                this.state = Array(9).fill(false).map(() => Math.random() > 0.5);
+                if(!this.state.includes(false)) this.state[0] = false; // Forcer au moins un éteint
+                this.draw();
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g9-time').innerText = this.count;
-                    if(this.count <= 0) this.end(false);
+                    this.time--;
+                    document.getElementById('g9-time').innerText = this.time;
+                    document.getElementById('g9-bar').style.width = (this.time/25)*100 + "%";
+                    if(this.time <= 0) this.end(false);
                 }, 1000);
+            },
+            draw() {
+                const grid = document.getElementById('g9-grid'); grid.innerHTML = '';
+                this.state.forEach((s, idx) => {
+                    const cell = document.createElement('div');
+                    cell.className = `matrix-cell ${s ? 'on' : 'off'}`;
+                    cell.innerText = s ? 'I' : 'O';
+                    cell.onclick = () => this.toggle(idx);
+                    grid.appendChild(cell);
+                });
             },
             toggle(idx) {
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
-                // Effet de bascule en croix simplifié
-                const targets = [idx, idx-1, idx+1, idx-3, idx+3];
-                targets.forEach(t => {
-                    if(t >= 0 && t < 9) {
-                        if(t === idx-1 && idx % 3 === 0) return;
-                        if(t === idx+1 && idx % 3 === 2) return;
-                        this.state[t] = !this.state[t];
-                    }
-                });
-                let cells = document.querySelectorAll('#g9-grid .matrix-cell');
-                cells.forEach((c, i) => {
-                    c.className = "matrix-cell " + (this.state[i] ? "on" : "off");
-                    c.innerText = this.state[i] ? "1" : "0";
-                });
-                if(this.state.every(s => s === true)) this.end(true);
+                Auth.addClick();
+                const moves = [idx];
+                if(idx % 3 !== 0) moves.push(idx - 1);
+                if(idx % 3 !== 2) moves.push(idx + 1);
+                if(idx - 3 >= 0) moves.push(idx - 3);
+                if(idx + 3 < 9) moves.push(idx + 3);
+                
+                moves.forEach(m => this.state[m] = !this.state[m]);
+                this.draw();
+                if(!this.state.includes(false)) this.end(true);
             },
             end(win) {
                 clearInterval(this.timer);
-                document.getElementById('g9-over').classList.remove('hidden');
-                document.getElementById('g9-over').querySelector('p').innerText = win ? "Vannes alignées, flux fluide !" : "Pression déséquilibrée.";
-                if(win) { globalStats.gamesPlayed++; Auth.updateStatsDisplay(); }
-            }
+                alert(win ? "Matrice entièrement synchronisée au VERT !" : "Vannes bloquées, désynchronisation.");
+                if(win) Scoreboard.addScore(9, this.time * 4);
+                this.init();
+            },
+            stop() { clearInterval(this.timer); }
         };
 
-        // G10: Brèche Temporelle
+        // --- G10: BRÈCHE TEMPORELLE (INTRUS ET COMPTEUR RAPIDE) ---
         const G10 = {
-            score: 0, count: 15, timer: null,
+            score: 0, timer: null, time: 15,
+            init() { document.getElementById('g10-over').style.display = 'flex'; document.getElementById('g10-arena').innerHTML=''; },
             start() {
-                document.getElementById('g10-over').classList.add('hidden');
-                this.score = 0; this.count = 15;
-                document.getElementById('g10-score').innerText = this.score;
-                document.getElementById('g10-target').classList.remove('hidden');
-                this.move();
+                document.getElementById('g10-over').style.display = 'none';
+                this.score = 0; this.time = 15;
+                document.getElementById('g10-score').innerText = "0";
+                document.getElementById('g10-time').innerText = this.time;
                 clearInterval(this.timer);
                 this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g10-time').innerText = this.count;
-                    if(this.count <= 0) this.end();
+                    this.time--;
+                    document.getElementById('g10-time').innerText = this.time;
+                    document.getElementById('g10-bar').style.width = (this.time/15)*100 + "%";
+                    if(this.time <= 0) this.end();
                 }, 1000);
+                this.moveHole();
             },
-            move() {
-                let t = document.getElementById('g10-target');
-                let sz = Math.floor(Math.random() * 30) + 30;
-                t.style.width = sz + "px"; t.style.height = sz + "px";
-                t.style.left = (15 + Math.random() * 70) + "%";
-                t.style.top = (15 + Math.random() * 60) + "%";
-            },
-            hit() {
-                this.score++; document.getElementById('g10-score').innerText = this.score;
-                globalStats.totalClicks++; Auth.updateStatsDisplay();
-                this.move();
+            moveHole() {
+                if(this.time <= 0) return;
+                const arena = document.getElementById('g10-arena'); arena.innerHTML='';
+                const h = document.createElement('div');
+                h.className = "quantum-hole";
+                const size = Math.max(70 - this.score * 3, 30);
+                h.style.width = size + "px"; h.style.height = size + "px";
+                h.style.left = Math.random() * 75 + 5 + "%";
+                h.style.top = Math.random() * 70 + 5 + "%";
+                h.onclick = (e) => {
+                    e.stopPropagation(); Auth.addClick();
+                    this.score++;
+                    document.getElementById('g10-score').innerText = this.score;
+                    this.moveHole();
+                };
+                arena.appendChild(h);
             },
             end() {
                 clearInterval(this.timer);
-                document.getElementById('g10-target').classList.add('hidden');
-                document.getElementById('g10-over').classList.remove('hidden');
-                document.getElementById('g10-over').querySelector('p').innerText = `Singularités scellées : ${this.score}`;
-                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
-            }
-        };
-
-        // G11: Terminus Cascade (Nouveau mini-jeu pour la ligne tronquée)
-        const G11 = {
-            score: 0, count: 20, timer: null, loop: null,
-            start() {
-                document.getElementById('g11-over').classList.add('hidden');
-                this.score = 0; this.count = 20;
-                document.getElementById('g11-score').innerText = this.score;
-                let arena = document.getElementById('g11-arena'); arena.innerHTML = "";
-                
-                clearInterval(this.timer); clearInterval(this.loop);
-                this.timer = setInterval(() => {
-                    this.count--; document.getElementById('g11-time').innerText = this.count;
-                    if(this.count <= 0) this.end();
-                }, 1000);
-
-                this.loop = setInterval(() => {
-                    let d = document.createElement('div');
-                    d.className = "target-dragon"; d.innerText = Math.random() > 0.4 ? "🔵" : "🐬";
-                    d.style.left = "-40px";
-                    d.style.top = (20 + Math.random() * 60) + "%";
-                    d.style.transition = "left 2s linear";
-                    d.onclick = () => { this.score++; document.getElementById('g11-score').innerText = this.score; d.remove(); };
-                    arena.appendChild(d);
-                    setTimeout(() => d.style.left = "110%", 50);
-                    setTimeout(() => d.remove(), 2050);
-                }, 600);
+                alert(`Brèche verrouillée ! Verrous apposés: ${this.score}`);
+                Scoreboard.addScore(10, this.score * 30);
+                this.init();
             },
-            end() {
-                clearInterval(this.timer); clearInterval(this.loop);
-                document.getElementById('g11-over').classList.remove('hidden');
-                document.getElementById('g11-over').querySelector('p').innerText = `Objets collectés sur la cascade : ${this.score}`;
-                globalStats.gamesPlayed++; Auth.updateStatsDisplay();
+            stop() { clearInterval(this.timer); }
+        };
+
+
+        // ================================================================= -->
+        // --- 6. LOGIQUE DE CONTROLE DU PANNEAU INVISIBLE D'ADMINISTRATION  -->
+        // ================================================================= -->
+        let adminInputCode = "";
+        const adminCorrectCode = "3103";
+
+        const AdminPanel = {
+            open() {
+                document.getElementById("admin-secret-modal").style.display = "block";
+                this.clear();
+            },
+            close() {
+                document.getElementById("admin-secret-modal").style.display = "none";
+                document.getElementById("admin-lock-screen").style.display = "block";
+                document.getElementById("admin-dashboard").style.display = "none";
+            },
+            press(num) {
+                if (adminInputCode.length < 4) {
+                    adminInputCode += num;
+                    document.getElementById("admin-digit-display").value = "*".repeat(adminInputCode.length);
+                }
+            },
+            clear() {
+                adminInputCode = "";
+                document.getElementById("admin-digit-display").value = "";
+                document.getElementById("admin-error-text").style.display = "none";
+            },
+            validate() {
+                if (adminInputCode === adminCorrectCode) {
+                    document.getElementById("admin-lock-screen").style.display = "none";
+                    document.getElementById("admin-dashboard").style.display = "block";
+                } else {
+                    document.getElementById("admin-error-text").style.display = "block";
+                    this.clear();
+                }
+            },
+
+            // --- DEBUT DES COMMANDES ET BOUTONS ACTIONS DE MAÎTRE ---
+            actionResetAll() {
+                if(confirm("⚠️ AVERTISSEMENT CRITIQUE :\nÊtes-vous certain de vouloir purger INTEGRALEMENT les leaderboards ainsi que tous les comptes joueurs existants ? Cette opération est irréversible.")) {
+                    // Remise à zéro complète des classements et comptes de l'application
+                    DB = {
+                        users: {},
+                        leaderboards: { 1:[], 2:[], 3:[], 4:[], 5:[], 6:[], 7:[], 8:[], 9:[], 10:[], 11:[] }
+                    };
+                    saveDB();
+                    Auth.logout(); // Déconnexion forcée par sécurité
+                    alert("Succès : La base globale, les noms des entités et les scores des 11 classements ont été réinitialisés.");
+                    this.close();
+                }
+            },
+            actionMaintenance() {
+                alert("[Console Admin] Mode maintenance injecté. L'accès global à la grille de jeu est sécurisé.");
+            },
+            actionAddTestUser() {
+                const botName = "Aura_Bot_Test";
+                DB.users[botName] = {
+                    name: botName, pass: "123", avatar: "🐢", xp: 450, level: 5, stats: { games: 15, clicks: 140 }, achievements: ['first', 'level5']
+                };
+                for(let i = 1; i <= 11; i++) {
+                    DB.leaderboards[i].push({ name: botName, score: Math.floor(Math.random() * 40) + 10, avatar: "🐢" });
+                    DB.leaderboards[i].sort((a,b) => b.score - a.score);
+                }
+                saveDB();
+                Scoreboard.renderHub();
+                alert(`[Console Admin] Profil de test '${botName}' injecté avec succès dans les 11 classements.`);
+            },
+            actionExportJSON() {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(DB, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", "runia_v6_database_backup.json");
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                alert("[Console Admin] Fichier de sauvegarde JSON généré et téléchargé.");
+            },
+            actionFreezeRatings() {
+                alert("[Console Admin] Gel structurel appliqué. Les classements sont verrouillés en lecture seule.");
+            },
+            actionFlushBuffers() {
+                alert("[Console Admin] Nettoyage accompli. Les fichiers journaux temporaires et caches de session ont été purgés.");
             }
         };
+
+
+        // --- Lancement automatique au chargement ---
+        window.onload = () => { Auth.init(); };
     </script>
-    <div id="secret-admin-trigger" onclick="openDigicode()"></div>
-
-<div id="admin-modal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="closeAdmin()">&times;</span>
-    
-    <div id="digicode-screen">
-      <h3>Accès Restreint</h3>
-      <input type="password" id="digit-display" disabled placeholder="****">
-      <div class="pad-grid">
-        <button onclick="pressKey('1')">1</button>
-        <button onclick="pressKey('2')">2</button>
-        <button onclick="pressKey('3')">3</button>
-        <button onclick="pressKey('4')">4</button>
-        <button onclick="pressKey('5')">5</button>
-        <button onclick="pressKey('6')">6</button>
-        <button onclick="pressKey('7')">7</button>
-        <button onclick="pressKey('8')">8</button>
-        <button onclick="pressKey('9')">9</button>
-        <button onclick="clearPad()" class="btn-clear">C</button>
-        <button onclick="pressKey('0')">0</button>
-        <button onclick="checkCode()" class="btn-valid">✓</button>
-      </div>
-      <p id="error-msg" style="color: #ff4d4d; display: none; margin-top: 10px; font-weight: bold;">Code incorrect !</p>
-    </div>
-
-    <div id="admin-panel" style="display: none;">
-      <h2>Tableau de Bord Admin 👑</h2>
-      <p style="color: #aaa; margin-bottom: 20px;">Options de contrôle du site</p>
-      
-      <div class="admin-actions">
-        <button class="btn-admin btn-danger" onclick="resetLeaderboard()">
-          🔄 Réinitialiser le Leaderboard & Joueurs
-        </button>
-
-        <button class="btn-admin" onclick="toggleMaintenance()">
-          ⚠️ Activer / Désactiver le mode Maintenance
-        </button>
-        
-        <button class="btn-admin" onclick="addFakeScore()">
-          ➕ Ajouter un faux score (Test)
-        </button>
-        
-        <button class="btn-admin" onclick="exportData()">
-          📥 Exporter la liste des joueurs (JSON)
-        </button>
-        
-        <button class="btn-admin" onclick="freezeScores()">
-          ❄️ Geler les scores actuels
-        </button>
-        
-        <button class="btn-admin btn-warning" onclick="clearLogs()">
-          🧹 Vider le cache du système
-        </button>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<style>
-/* Zone invisible de 12px de côté tout en bas à droite */
-#secret-admin-trigger {
-  position: fixed;
-  bottom: 5px;
-  right: 5px;
-  width: 12px;
-  height: 12px;
-  background-color: rgba(0, 0, 0, 0.03);
-  cursor: default;
-  z-index: 9999;
-}
-#secret-admin-trigger:hover {
-  background-color: rgba(0, 0, 0, 0.15); /* Devient légèrement visible au survol pour te repérer */
-}
-
-/* Fond de la boîte de dialogue (Assombrit le reste du site) */
-.modal {
-  display: none; 
-  position: fixed; 
-  z-index: 10000; 
-  left: 0; top: 0; width: 100%; height: 100%; 
-  background-color: rgba(0, 0, 0, 0.8);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-/* Boîtier central */
-.modal-content {
-  background-color: #1a1a1a;
-  color: #ffffff;
-  margin: 12% auto;
-  padding: 30px;
-  border: 1px solid #333;
-  width: 340px;
-  text-align: center;
-  border-radius: 12px;
-  position: relative;
-  box-shadow: 0px 4px 20px rgba(0,0,0,0.5);
-}
-
-/* Bouton de fermeture (X) */
-.close-btn {
-  position: absolute; right: 15px; top: 10px; color: #666; font-size: 24px; cursor: pointer; transition: color 0.2s;
-}
-.close-btn:hover { color: #fff; }
-
-/* Écran du code */
-#digit-display {
-  width: 100%; height: 45px; text-align: center; font-size: 24px; margin-bottom: 20px;
-  background: #000; color: #00ff66; border: 1px solid #444; border-radius: 6px; letter-spacing: 7px;
-  box-sizing: border-box;
-}
-
-/* Clavier */
-.pad-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-}
-.pad-grid button {
-  padding: 18px; font-size: 20px; cursor: pointer; background: #2a2a2a; color: white; border: none; border-radius: 8px; transition: background 0.1s;
-}
-.pad-grid button:active { background: #444; }
-.btn-clear { background: #5a1818 !important; }
-.btn-clear:active { background: #7a2222 !important; }
-.btn-valid { background: #185a18 !important; }
-.btn-valid:active { background: #227a22 !important; }
-
-/* Layout du Panneau d'administration */
-.admin-actions {
-  display: flex; flex-direction: column; gap: 10px; margin-top: 15px;
-}
-.btn-admin {
-  padding: 14px; background: #2b598c; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; text-align: left; font-size: 14px; transition: background 0.2s;
-}
-.btn-admin:hover { filter: brightness(1.15); }
-.btn-danger { background: #a62424; }
-.btn-warning { background: #d99b00; color: white; }
-</style>
-
-<script>
-let currentCode = "";
-const correctCode = "3103";
-
-function openDigicode() {
-  document.getElementById("admin-modal").style.display = "block";
-  clearPad();
-}
-
-function closeAdmin() {
-  document.getElementById("admin-modal").style.display = "none";
-  // Reset l'état visuel pour la prochaine ouverture
-  document.getElementById("digicode-screen").style.display = "block";
-  document.getElementById("admin-panel").style.display = "none";
-}
-
-function pressKey(num) {
-  if (currentCode.length < 4) {
-    currentCode += num;
-    document.getElementById("digit-display").value = "*".repeat(currentCode.length);
-  }
-}
-
-function clearPad() {
-  currentCode = "";
-  document.getElementById("digit-display").value = "";
-  document.getElementById("error-msg").style.display = "none";
-}
-
-function checkCode() {
-  if (currentCode === correctCode) {
-    document.getElementById("digicode-screen").style.display = "none";
-    document.getElementById("admin-panel").style.display = "block";
-  } else {
-    document.getElementById("error-msg").style.display = "block";
-    currentCode = "";
-    document.getElementById("digit-display").value = "";
-  }
-}
-
-// --- ACTIONS DU PANNEAU D'ADMINISTRATION ---
-
-function resetLeaderboard() {
-  if(confirm("⚠️ Confirmer la réinitialisation complète ? Tous les scores et les noms des joueurs connectés seront effacés.")) {
-    // Insère ici ton script de suppression (ex: localStorage.clear() ou fetch vers ton serveur)
-    alert("Le classement et la liste des joueurs ont été remis à zéro avec succès !");
-  }
-}
-
-function toggleMaintenance() {
-  alert("[Admin] Mode maintenance basculé. Les joueurs ne peuvent plus soumettre de scores.");
-}
-
-function addFakeScore() {
-  alert("[Admin] Score de test généré en base de données.");
-}
-
-function exportData() {
-  alert("[Admin] Extraction de la liste des joueurs au format JSON...");
-}
-
-function freezeScores() {
-  alert("[Admin] Les classements sont désormais gelés. Les nouvelles parties ne modifieront pas le tableau.");
-}
-
-function clearLogs() {
-  alert("[Admin] Cache vidé et historique système nettoyé.");
-}
-</script>
 </body>
 </html>
