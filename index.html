@@ -1244,5 +1244,212 @@
             }
         };
     </script>
+    <div id="secret-admin-trigger" onclick="openDigicode()"></div>
+
+<div id="admin-modal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeAdmin()">&times;</span>
+    
+    <div id="digicode-screen">
+      <h3>Accès Restreint</h3>
+      <input type="password" id="digit-display" disabled placeholder="****">
+      <div class="pad-grid">
+        <button onclick="pressKey('1')">1</button>
+        <button onclick="pressKey('2')">2</button>
+        <button onclick="pressKey('3')">3</button>
+        <button onclick="pressKey('4')">4</button>
+        <button onclick="pressKey('5')">5</button>
+        <button onclick="pressKey('6')">6</button>
+        <button onclick="pressKey('7')">7</button>
+        <button onclick="pressKey('8')">8</button>
+        <button onclick="pressKey('9')">9</button>
+        <button onclick="clearPad()" class="btn-clear">C</button>
+        <button onclick="pressKey('0')">0</button>
+        <button onclick="checkCode()" class="btn-valid">✓</button>
+      </div>
+      <p id="error-msg" style="color: #ff4d4d; display: none; margin-top: 10px; font-weight: bold;">Code incorrect !</p>
+    </div>
+
+    <div id="admin-panel" style="display: none;">
+      <h2>Tableau de Bord Admin 👑</h2>
+      <p style="color: #aaa; margin-bottom: 20px;">Options de contrôle du site</p>
+      
+      <div class="admin-actions">
+        <button class="btn-admin btn-danger" onclick="resetLeaderboard()">
+          🔄 Réinitialiser le Leaderboard & Joueurs
+        </button>
+
+        <button class="btn-admin" onclick="toggleMaintenance()">
+          ⚠️ Activer / Désactiver le mode Maintenance
+        </button>
+        
+        <button class="btn-admin" onclick="addFakeScore()">
+          ➕ Ajouter un faux score (Test)
+        </button>
+        
+        <button class="btn-admin" onclick="exportData()">
+          📥 Exporter la liste des joueurs (JSON)
+        </button>
+        
+        <button class="btn-admin" onclick="freezeScores()">
+          ❄️ Geler les scores actuels
+        </button>
+        
+        <button class="btn-admin btn-warning" onclick="clearLogs()">
+          🧹 Vider le cache du système
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* Zone invisible de 12px de côté tout en bas à droite */
+#secret-admin-trigger {
+  position: fixed;
+  bottom: 5px;
+  right: 5px;
+  width: 12px;
+  height: 12px;
+  background-color: rgba(0, 0, 0, 0.03);
+  cursor: default;
+  z-index: 9999;
+}
+#secret-admin-trigger:hover {
+  background-color: rgba(0, 0, 0, 0.15); /* Devient légèrement visible au survol pour te repérer */
+}
+
+/* Fond de la boîte de dialogue (Assombrit le reste du site) */
+.modal {
+  display: none; 
+  position: fixed; 
+  z-index: 10000; 
+  left: 0; top: 0; width: 100%; height: 100%; 
+  background-color: rgba(0, 0, 0, 0.8);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Boîtier central */
+.modal-content {
+  background-color: #1a1a1a;
+  color: #ffffff;
+  margin: 12% auto;
+  padding: 30px;
+  border: 1px solid #333;
+  width: 340px;
+  text-align: center;
+  border-radius: 12px;
+  position: relative;
+  box-shadow: 0px 4px 20px rgba(0,0,0,0.5);
+}
+
+/* Bouton de fermeture (X) */
+.close-btn {
+  position: absolute; right: 15px; top: 10px; color: #666; font-size: 24px; cursor: pointer; transition: color 0.2s;
+}
+.close-btn:hover { color: #fff; }
+
+/* Écran du code */
+#digit-display {
+  width: 100%; height: 45px; text-align: center; font-size: 24px; margin-bottom: 20px;
+  background: #000; color: #00ff66; border: 1px solid #444; border-radius: 6px; letter-spacing: 7px;
+  box-sizing: border-box;
+}
+
+/* Clavier */
+.pad-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.pad-grid button {
+  padding: 18px; font-size: 20px; cursor: pointer; background: #2a2a2a; color: white; border: none; border-radius: 8px; transition: background 0.1s;
+}
+.pad-grid button:active { background: #444; }
+.btn-clear { background: #5a1818 !important; }
+.btn-clear:active { background: #7a2222 !important; }
+.btn-valid { background: #185a18 !important; }
+.btn-valid:active { background: #227a22 !important; }
+
+/* Layout du Panneau d'administration */
+.admin-actions {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 15px;
+}
+.btn-admin {
+  padding: 14px; background: #2b598c; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; text-align: left; font-size: 14px; transition: background 0.2s;
+}
+.btn-admin:hover { filter: brightness(1.15); }
+.btn-danger { background: #a62424; }
+.btn-warning { background: #d99b00; color: white; }
+</style>
+
+<script>
+let currentCode = "";
+const correctCode = "3103";
+
+function openDigicode() {
+  document.getElementById("admin-modal").style.display = "block";
+  clearPad();
+}
+
+function closeAdmin() {
+  document.getElementById("admin-modal").style.display = "none";
+  // Reset l'état visuel pour la prochaine ouverture
+  document.getElementById("digicode-screen").style.display = "block";
+  document.getElementById("admin-panel").style.display = "none";
+}
+
+function pressKey(num) {
+  if (currentCode.length < 4) {
+    currentCode += num;
+    document.getElementById("digit-display").value = "*".repeat(currentCode.length);
+  }
+}
+
+function clearPad() {
+  currentCode = "";
+  document.getElementById("digit-display").value = "";
+  document.getElementById("error-msg").style.display = "none";
+}
+
+function checkCode() {
+  if (currentCode === correctCode) {
+    document.getElementById("digicode-screen").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+  } else {
+    document.getElementById("error-msg").style.display = "block";
+    currentCode = "";
+    document.getElementById("digit-display").value = "";
+  }
+}
+
+// --- ACTIONS DU PANNEAU D'ADMINISTRATION ---
+
+function resetLeaderboard() {
+  if(confirm("⚠️ Confirmer la réinitialisation complète ? Tous les scores et les noms des joueurs connectés seront effacés.")) {
+    // Insère ici ton script de suppression (ex: localStorage.clear() ou fetch vers ton serveur)
+    alert("Le classement et la liste des joueurs ont été remis à zéro avec succès !");
+  }
+}
+
+function toggleMaintenance() {
+  alert("[Admin] Mode maintenance basculé. Les joueurs ne peuvent plus soumettre de scores.");
+}
+
+function addFakeScore() {
+  alert("[Admin] Score de test généré en base de données.");
+}
+
+function exportData() {
+  alert("[Admin] Extraction de la liste des joueurs au format JSON...");
+}
+
+function freezeScores() {
+  alert("[Admin] Les classements sont désormais gelés. Les nouvelles parties ne modifieront pas le tableau.");
+}
+
+function clearLogs() {
+  alert("[Admin] Cache vidé et historique système nettoyé.");
+}
+</script>
 </body>
 </html>
